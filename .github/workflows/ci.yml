@@ -1,0 +1,27 @@
+name: NorthStar-Grid v2.0.0 CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Toolchain
+        run: |
+          g++ --version
+          python3 --version
+
+      - name: Run All 6 Verification Gates (Oracle Lock + ASan/UBSan + 4T Benchmark)
+        run: |
+          chmod +x scripts/run_all_gates.sh
+          ./scripts/run_all_gates.sh
+
+      - name: Verify Frozen Oracle Bit-Exact Lock
+        run: sha256sum -c oracle/ORACLE.sha256

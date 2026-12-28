@@ -1,3 +1,9 @@
+# Compiled binaries & build artifacts
+bench_grid
+build/
+*.o
+*.out
 oracle/test_oracle
 scripts/bench_grid
-*.o
+tests/test_v2_physics
+/tmp/
