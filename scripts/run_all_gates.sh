@@ -7,15 +7,16 @@ cd "$ROOT_DIR"
 mkdir -p "$ROOT_DIR/build"
 
 echo "======================================================================"
-echo " NorthStar-Grid v2.0.0 — Full CI & No-Self-Grading Verification Gates"
+echo " NorthStar-Grid v3.0.0 — Full CI & No-Self-Grading Verification Gates"
 echo "======================================================================"
 
 echo ""
-echo "[Gate 1/6] Verifying Frozen External Physics Oracle SHA-256..."
+echo "[Gate 1/7] Verifying Frozen External Physics Oracles (v1 + v3 SHA-256)..."
 sha256sum -c oracle/ORACLE.sha256
+sha256sum -c oracle/ORACLE_V3.sha256
 
 echo ""
-echo "[Gate 2/6] Compiling & Running Adversarial Oracle Unit Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 2/7] Compiling & Running v1 Adversarial Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -std=c++20 -Wall -Wextra -Werror \
     oracle/test_oracle.cpp -o "$ROOT_DIR/build/test_oracle_asan"
@@ -23,7 +24,7 @@ g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 rm -f "$ROOT_DIR/build/test_oracle_asan"
 
 echo ""
-echo "[Gate 3/6] Compiling & Running v2.0.0 Adversarial Physics Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 3/7] Compiling & Running v2 Adversarial Physics Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v2_physics.cpp -o "$ROOT_DIR/build/test_v2_physics_asan"
@@ -31,16 +32,28 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v2_physics_asan"
 rm -f "$ROOT_DIR/build/test_v2_physics_asan"
 
 echo ""
-echo "[Gate 4/6] Compiling 4T AVX2+FMA+OpenMP Release Benchmark Suite (-Werror, 0 warnings)..."
+echo "[Gate 4/7] Compiling & Running v3 Adversarial SCUC & N-1-1 Oracle Tests (ASan+UBSan, -Werror)..."
+g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+    -std=c++20 -Wall -Wextra -Werror \
+    tests/test_v3_oracle.cpp -o "$ROOT_DIR/build/test_v3_oracle_asan"
+"$ROOT_DIR/build/test_v3_oracle_asan"
+rm -f "$ROOT_DIR/build/test_v3_oracle_asan"
+
+echo ""
+echo "[Gate 5/7] Compiling 4T AVX2+FMA+OpenMP Release Benchmarks (v2 + v3, -Werror, 0 warnings)..."
 g++ -O3 -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     scripts/bench_grid.cpp -o "$ROOT_DIR/build/bench_grid"
+g++ -O3 -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
+    scripts/bench_grid_v3.cpp -o "$ROOT_DIR/build/bench_grid_v3"
 
 echo ""
-echo "[Gate 5/6] Running 4-Core v2.0.0 Benchmark & Verifying Every Solution Against Frozen Oracle..."
+echo "[Gate 6/7] Running 4-Core v2 + v3 Benchmarks & Verifying Every Solution Against Frozen Oracles..."
 OMP_NUM_THREADS=4 "$ROOT_DIR/build/bench_grid"
+echo ""
+OMP_NUM_THREADS=4 "$ROOT_DIR/build/bench_grid_v3"
 
 echo ""
-echo "[Gate 6/6] Generating & Verifying SHA-256 Signed Receipt (results/grid_receipt.json)..."
+echo "[Gate 7/7] Generating & Verifying SHA-256 Signed Receipt (results/grid_receipt.json)..."
 python3 - <<'PYEOF'
 import datetime
 import hashlib
@@ -57,7 +70,10 @@ tracked_files = [
     "oracle/ac_powerflow_oracle.hpp",
     "oracle/test_oracle.cpp",
     "oracle/ORACLE.sha256",
+    "oracle/grid_v3_oracle.hpp",
+    "oracle/ORACLE_V3.sha256",
     "data/ieee_grids.hpp",
+    "data/grid_5000.hpp",
     "solvers/v0_dense_nr.hpp",
     "solvers/v1_sparse_nr.hpp",
     "solvers/v2_avx2_n1_screener.hpp",
@@ -65,62 +81,96 @@ tracked_files = [
     "solvers/v3_ac_opf_microgrid.hpp",
     "solvers/v3_sc_ac_opf.hpp",
     "solvers/v4_transient_stability.hpp",
+    "solvers/v5_n11_cascade.hpp",
+    "solvers/v6_scuc_renewables.hpp",
     "tests/test_v2_physics.cpp",
+    "tests/test_v3_oracle.cpp",
     "scripts/bench_grid.cpp",
+    "scripts/bench_grid_v3.cpp",
     "results/grid_v2_results.json",
+    "results/grid_v3_results.json",
     "results/leaderboard_grid_4t.json",
 ]
 
 digests = {f: sha256_file(root / f) for f in tracked_files}
 
-# Cross-check against oracle/ORACLE.sha256
-oracle_lock_line = (root / "oracle/ORACLE.sha256").read_text().strip().split()
-assert oracle_lock_line[0] == digests["oracle/ac_powerflow_oracle.hpp"], "Oracle SHA-256 mismatch!"
+# Cross-check against oracle/ORACLE.sha256 and oracle/ORACLE_V3.sha256
+oracle_v1_lock = (root / "oracle/ORACLE.sha256").read_text().strip().split()
+assert oracle_v1_lock[0] == digests["oracle/ac_powerflow_oracle.hpp"], "v1 Oracle SHA-256 mismatch!"
+oracle_v3_lock = (root / "oracle/ORACLE_V3.sha256").read_text().strip().split()
+assert oracle_v3_lock[0] == digests["oracle/grid_v3_oracle.hpp"], "v3 Oracle SHA-256 mismatch!"
 
+# Verify v2 results
 v2 = json.loads((root / "results/grid_v2_results.json").read_text())
 assert v2["all_oracle_gates_passed"] is True, "v2 results report failed oracle gates!"
 assert len(v2["power_flow_scaling"]) == 6, "Expected 6 power flow scaling grids (14..1000)!"
 for g in v2["power_flow_scaling"]:
     assert g["pf_oracle_ok"] is True, f"PF oracle failed on {g['grid']}"
     assert g["pf_max_mismatch_pu"] < 1e-11, f"PF mismatch >= 1e-11 on {g['grid']}"
-
 for s in v2["sc_ac_opf"]:
-    assert s["base_oracle_ok"] is True, f"SC-AC-OPF base oracle failed on {s['grid']}"
-    assert s["all_n1_secure"] is True, f"SC-AC-OPF N-1 security failed on {s['grid']}"
-    assert s["post_contingency_thermal_violations"] == 0, f"SC-AC-OPF thermal violations > 0 on {s['grid']}"
-    assert s["post_contingency_voltage_violations"] == 0, f"SC-AC-OPF voltage violations > 0 on {s['grid']}"
-
+    assert s["base_oracle_ok"] is True and s["all_n1_secure"] is True
+    assert s["post_contingency_thermal_violations"] == 0
+    assert s["post_contingency_voltage_violations"] == 0
 for t in v2["transient_stability"]:
-    assert t["prefault_equilibrium_ok"] is True, f"Transient pre-fault equilibrium failed on {t['grid']}"
-    assert t["separatrix_verified"] is True, f"Transient separatrix verification failed on {t['grid']}"
+    assert t["prefault_equilibrium_ok"] is True and t["separatrix_verified"] is True
+assert v2["ai_datacenter_microgrid"]["hours_oracle_verified"] == 24
 
-assert v2["ai_datacenter_microgrid"]["hours_oracle_verified"] == 24, "Microgrid 24h verification incomplete!"
+# Verify v3 results
+v3 = json.loads((root / "results/grid_v3_results.json").read_text())
+assert v3["measured_on_silicon"] is True, "v3 measured_on_silicon must be true!"
+assert v3["gpu_measured"] is False, "v3 gpu_measured must be false!"
+assert v3["all_oracle_gates_passed"] is True, "v3 results report failed oracle gates!"
+
+c5000 = [c for c in v3["continental_scaling"] if c["grid"] == "Synthetic-5000"]
+assert len(c5000) == 1, "Missing Synthetic-5000 in v3 results!"
+assert c5000[0]["buses"] == 5000
+assert c5000[0]["v1_oracle_ok"] is True and c5000[0]["v2_oracle_ok"] is True
+assert c5000[0]["v2_max_mismatch_pu"] < 1e-11
+assert c5000[0]["v2_vs_v1_speedup_x"] > 2.0
+
+assert len(v3["n11_cascade"]) == 2, "Expected 2 N-1-1 cascade grids (IEEE-30 & IEEE-57)!"
+for nc in v3["n11_cascade"]:
+    assert nc["survived_count"] > 0
+    assert nc["oracle_verified_count"] == nc["survived_count"], f"N-1-1 oracle mismatch on {nc['grid']}"
+    assert nc["worst_mismatch_pu"] < 1e-8
+
+scuc = v3["scuc_24h"]
+assert scuc["naive_oracle_ok"] is True and scuc["opt_oracle_ok"] is True
+assert scuc["naive_hours_verified"] == 24 and scuc["opt_hours_verified"] == 24
+assert scuc["daily_savings_pct"] >= 5.0, f"SCUC savings {scuc['daily_savings_pct']}% < 5%!"
+assert scuc["worst_mismatch_pu"] < 1e-8
 
 payload = {
-    "engine": "NorthStar-Grid v2.0.0",
-    "contract": "No Self-Grading — Frozen External FP64 Kirchhoff Oracle (< 1e-8 p.u.) + ASan/UBSan",
+    "engine": "NorthStar-Grid v3.0.0",
+    "contract": "No Self-Grading — Frozen External FP64 Kirchhoff v1 + SCUC/N-1-1 v3 Oracles (< 1e-8 p.u.) + ASan/UBSan",
     "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "host": {
         "machine": platform.machine(),
         "system": platform.system(),
-        "omp_threads": v2["omp_threads"],
+        "omp_threads": v3["omp_threads"],
     },
     "gates": {
-        "gate1_oracle_sha256_lock": "PASS",
-        "gate2_adversarial_oracle_asan_ubsan": "PASS",
+        "gate1_oracle_v1_v3_sha256_lock": "PASS",
+        "gate2_v1_oracle_asan_ubsan": "PASS",
         "gate3_v2_physics_asan_ubsan": "PASS",
-        "gate4_zero_warning_avx2_build": "PASS",
-        "gate5_4t_v2_benchmark_and_oracle": "PASS",
-        "gate6_receipt_sha256_signature": "PASS",
+        "gate4_v3_oracle_asan_ubsan": "PASS",
+        "gate5_zero_warning_avx2_build": "PASS",
+        "gate6_4t_v2_v3_benchmarks_and_oracles": "PASS",
+        "gate7_receipt_sha256_signature": "PASS",
     },
     "file_sha256": digests,
     "summary": {
-        "grids_verified": [g["grid"] for g in v2["power_flow_scaling"]],
+        "grids_verified": [g["grid"] for g in v2["power_flow_scaling"]] + ["Synthetic-5000"],
+        "synthetic_5000_v2_rcm_ms": round(c5000[0]["v2_rcm_sparse_ms"], 2),
+        "synthetic_5000_speedup_vs_v1_x": round(c5000[0]["v2_vs_v1_speedup_x"], 2),
+        "synthetic_5000_bw_reduction": f"{c5000[0]['rcm_bandwidth_before']}->{c5000[0]['rcm_bandwidth_after']}",
+        "n11_cascade_verified": {nc["grid"]: f"{nc['oracle_verified_count']}/{nc['survived_count']}" for nc in v3["n11_cascade"]},
+        "scuc_24h_savings_pct": round(scuc["daily_savings_pct"], 2),
+        "scuc_24h_savings_usd": round(scuc["daily_savings_usd"], 2),
+        "scuc_24h_hours_verified": scuc["opt_hours_verified"],
         "sc_ac_opf_verified": [s["grid"] for s in v2["sc_ac_opf"]],
         "transient_stability_cct_sec": {t["grid"]: round(t["cct_sec"], 4) for t in v2["transient_stability"]},
         "microgrid_hours_verified": v2["ai_datacenter_microgrid"]["hours_oracle_verified"],
-        "microgrid_daily_savings_usd": v2["ai_datacenter_microgrid"]["daily_savings_usd"],
-        "microgrid_peak_shaved_mw": v2["ai_datacenter_microgrid"]["peak_shaved_mw"],
     },
 }
 
@@ -141,11 +191,14 @@ recomputed = hashlib.sha256(
 ).hexdigest()
 assert recomputed == loaded["receipt_payload_sha256"], "Receipt signature verification failed!"
 print("[PASS] Receipt signed & verified: results/grid_receipt.json")
-print(f"       oracle_sha256  = {digests['oracle/ac_powerflow_oracle.hpp']}")
-print(f"       receipt_sha256 = {payload_hash}")
+print(f"       oracle_v1_sha256 = {digests['oracle/ac_powerflow_oracle.hpp']}")
+print(f"       oracle_v3_sha256 = {digests['oracle/grid_v3_oracle.hpp']}")
+print(f"       receipt_sha256   = {payload_hash}")
 PYEOF
+
+python3 "$ROOT_DIR/scripts/build_dashboard.py"
 
 echo ""
 echo "======================================================================"
-echo " ALL 6 NORTHSTAR-GRID v2.0.0 GATES PASSED (EXIT 0)"
+echo " ALL 7 NORTHSTAR-GRID v3.0.0 GATES PASSED (EXIT 0)"
 echo "======================================================================"
