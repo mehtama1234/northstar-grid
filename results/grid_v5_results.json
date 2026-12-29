@@ -23,7 +23,7 @@
       "beyond_test_lambda": 4.564171,
       "beyond_collapse_ok": true,
       "oracle_ok": true,
-      "runtime_ms": 1.361615,
+      "runtime_ms": 1.297004,
       "pv_curve": [
         {"lambda": 1.000000, "load_mw": 259.000000, "weakest_v_pu": 1.001554},
         {"lambda": 1.161533, "load_mw": 300.837158, "weakest_v_pu": 0.992343},
@@ -63,7 +63,7 @@
       "beyond_test_lambda": 3.033600,
       "beyond_collapse_ok": true,
       "oracle_ok": true,
-      "runtime_ms": 5.736872,
+      "runtime_ms": 5.230809,
       "pv_curve": [
         {"lambda": 1.000000, "load_mw": 243.400000, "weakest_v_pu": 0.975009},
         {"lambda": 1.141492, "load_mw": 277.839075, "weakest_v_pu": 0.961201},
@@ -96,7 +96,7 @@
       "beyond_test_lambda": 10.757978,
       "beyond_collapse_ok": true,
       "oracle_ok": true,
-      "runtime_ms": 57.367446,
+      "runtime_ms": 40.500910,
       "pv_curve": [
         {"lambda": 1.000000, "load_mw": 620.128630, "weakest_v_pu": 1.015554},
         {"lambda": 1.187159, "load_mw": 736.190994, "weakest_v_pu": 1.011594},
@@ -166,7 +166,7 @@
     "expected_cost_savings_pct": 0.815013,
     "cvar_95_savings_usd": 432.001335,
     "cvar_95_savings_pct": 5.960903,
-    "runtime_ms": 142.164752,
+    "runtime_ms": 128.406072,
     "scenarios": [
       {
         "name": "Base Forecast",

@@ -2,10 +2,11 @@
 #define NORTHSTAR_GRID_CABI_H
 
 /* ============================================================================
- * NorthStar-Grid v5.0.0 — Stable C ABI Header (libnorthstar_grid.so)
+ * NorthStar-Grid v6.0.0 — Stable Backwards-Compatible C ABI Header
+ * (libnorthstar_grid.so, ABI v6 — 100% backwards compatible with all v5 symbols)
  * Pure C99/C11 interface for Python ctypes, Rust FFI, Go cgo, Julia, C#.
  * Every solver entrypoint independently verifies its output against the
- * frozen external FP64 physics oracles (v1, v4, v5) before returning.
+ * frozen external FP64 physics oracles (v1, v4, v5, v6) before returning.
  * ============================================================================ */
 
 #include <stdint.h>
@@ -20,7 +21,7 @@ extern "C" {
 #define NS_GRID_API
 #endif
 
-#define NS_GRID_ABI_VERSION 5
+#define NS_GRID_ABI_VERSION 6
 #define NS_GRID_OK 0
 #define NS_GRID_ERR_NULL_ARG -1
 #define NS_GRID_ERR_SOLVE_FAILED -2
@@ -74,6 +75,44 @@ typedef struct ns_wls_result_t {
     double runtime_ms;          /* Wall-clock WLS defense runtime (ms) */
 } ns_wls_result_t;
 
+typedef struct ns_hvdc_result_t {
+    int32_t converged;               /* 1 if sequential AC-DC solver converged */
+    int32_t oracle_ok;               /* 1 if frozen v6 oracle_v6::verify_hvdc_hybrid passed */
+    int32_t iterations;              /* Outer AC-DC coupling iterations */
+    int32_t ac_buses;                /* Number of AC buses (30) */
+    int32_t dc_buses;                /* Number of DC terminals (4) */
+    int32_t converters;              /* Number of VSC converters (4) */
+    double max_ac_mismatch_pu;       /* Frozen v6 oracle AC Kirchhoff mismatch (p.u.) */
+    double max_dc_mismatch_pu;       /* Frozen v6 oracle DC Kirchhoff mismatch (p.u.) */
+    double max_conv_balance_err_pu;  /* Frozen v6 oracle VSC power conservation err (p.u.) */
+    double min_v_dc_pu;              /* Minimum DC terminal voltage (p.u.) */
+    double max_v_dc_pu;              /* Maximum DC terminal voltage (p.u.) */
+    double max_conv_loading_pct;     /* Peak VSC MVA loading (%) */
+    double total_dc_loss_mw;         /* Total DC cable active losses (MW) */
+    double total_conv_loss_mw;       /* Total VSC converter active losses (MW) */
+    double wind_delivered_mw;        /* Offshore wind power rectified into HVDC (MW) */
+    double ai_dc_delivered_mw;       /* Active power delivered to AI Data-Center bus (MW) */
+    double runtime_ms;               /* Wall-clock solver runtime (ms) */
+} ns_hvdc_result_t;
+
+typedef struct ns_3phase_result_t {
+    int32_t oracle_ok;          /* 1 if frozen v6 oracle passed (post-rebalance + IEC VUF <= 2%) */
+    int32_t num_nodes;          /* Number of 3-phase nodes (123) */
+    int32_t num_lines;          /* Number of mutually-coupled 3-phase lines (122) */
+    int32_t nodes_rephased;     /* Number of load nodes re-phased by optimizer */
+    double vuf_before_pct;      /* Pre-rebalance peak Fortescue IEC VUF (%) */
+    double vuf_after_pct;       /* Post-rebalance peak Fortescue IEC VUF (%) */
+    double vuf_reduction_pct;   /* Relative VUF reduction (%) */
+    double loss_before_kw;      /* Pre-rebalance 3-phase feeder active loss (kW) */
+    double loss_after_kw;       /* Post-rebalance 3-phase feeder active loss (kW) */
+    double loss_reduction_pct;  /* Relative feeder loss reduction (%) */
+    double min_v_after_pu;      /* Post-rebalance minimum phase voltage (p.u.) */
+    double max_v_after_pu;      /* Post-rebalance maximum phase voltage (p.u.) */
+    double max_mismatch_pu;     /* Frozen v6 oracle 3-phase Kirchhoff mismatch (p.u.) */
+    double runtime_ms;          /* Wall-clock optimization + BFS runtime (ms) */
+} ns_3phase_result_t;
+
+/* v5.0.0 symbols (100% preserved) */
 NS_GRID_API const char* ns_grid_version(void);
 NS_GRID_API int32_t ns_grid_abi_version(void);
 
@@ -82,6 +121,10 @@ NS_GRID_API int32_t ns_grid_solve_rcm_1000(ns_pf_result_t* out);
 NS_GRID_API int32_t ns_grid_cpf_margin_ieee30(ns_cpf_result_t* out);
 NS_GRID_API int32_t ns_grid_wls_cyber_check_ieee30(double attack_sigma,
                                                    ns_wls_result_t* out);
+
+/* v6.0.0 symbols */
+NS_GRID_API int32_t ns_grid_hvdc_hybrid_ieee30(ns_hvdc_result_t* out);
+NS_GRID_API int32_t ns_grid_3phase_rebalance_123(ns_3phase_result_t* out);
 
 #ifdef __cplusplus
 }

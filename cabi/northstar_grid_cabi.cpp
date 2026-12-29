@@ -1,5 +1,5 @@
 // ============================================================================
-// NorthStar-Grid v5.0.0 — C ABI Implementation (libnorthstar_grid.so)
+// NorthStar-Grid v6.0.0 — C ABI Implementation (libnorthstar_grid.so)
 // Compiled with:
 //   g++ -O3 -march=native -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror
 //       cabi/northstar_grid_cabi.cpp -o lib/libnorthstar_grid.so
@@ -11,11 +11,15 @@
 #include "../oracle/ac_powerflow_oracle.hpp"
 #include "../oracle/grid_v4_oracle.hpp"
 #include "../oracle/grid_v5_oracle.hpp"
+#include "../oracle/grid_v6_oracle.hpp"
 #include "../solvers/v2_rcm_sparse_pf.hpp"
 #include "../solvers/v7_wls_state_estimation.hpp"
 #include "../solvers/v9_continuation_pf.hpp"
+#include "../solvers/v11_hvdc_ac_hybrid.hpp"
+#include "../solvers/v12_three_phase_dist.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <omp.h>
 
@@ -65,7 +69,7 @@ int32_t solve_grid_pf_rcm(const northstar::Grid& grid, ns_pf_result_t* out) {
 extern "C" {
 
 NS_GRID_API const char* ns_grid_version(void) {
-    return "5.0.0";
+    return "6.0.0";
 }
 
 NS_GRID_API int32_t ns_grid_abi_version(void) {
@@ -139,6 +143,67 @@ NS_GRID_API int32_t ns_grid_wls_cyber_check_ieee30(double attack_sigma,
         out->chi2_thr_post = r.cleaned_chi2_threshold;
         out->max_v_err_pu = r.cleaned_max_v_err_pu;
         out->grad_inf_post = r.cleaned_grad_inf;
+        out->runtime_ms = r.runtime_ms;
+
+        return (out->oracle_ok == 1) ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_hvdc_hybrid_ieee30(ns_hvdc_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto sys = northstar::solvers::make_ieee30_hvdc_4term();
+        const auto sol = northstar::solvers::solve_v11_hvdc_ac_hybrid(sys);
+        const auto rep = northstar::oracle_v6::verify_hvdc_hybrid(sys, sol);
+
+        out->converged = sol.converged ? 1 : 0;
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->iterations = sol.iterations;
+        out->ac_buses = static_cast<int32_t>(sys.ac_grid.buses.size());
+        out->dc_buses = static_cast<int32_t>(sys.dc_buses.size());
+        out->converters = static_cast<int32_t>(sys.converters.size());
+        out->max_ac_mismatch_pu = rep.max_ac_mismatch_pu;
+        out->max_dc_mismatch_pu = rep.max_dc_mismatch_pu;
+        out->max_conv_balance_err_pu = rep.max_conv_balance_err_pu;
+        out->min_v_dc_pu = rep.min_v_dc_pu;
+        out->max_v_dc_pu = rep.max_v_dc_pu;
+        out->max_conv_loading_pct = rep.max_conv_loading_pct;
+        out->total_dc_loss_mw = rep.total_dc_loss_mw;
+        out->total_conv_loss_mw = rep.total_conv_loss_mw;
+        out->wind_delivered_mw = std::abs(sol.P_ac_conv_pu[0]) * sys.ac_grid.base_mva;
+        out->ai_dc_delivered_mw = sol.P_ac_conv_pu[1] * sys.ac_grid.base_mva;
+        out->runtime_ms = sol.runtime_ms;
+
+        if (!sol.converged) return NS_GRID_ERR_SOLVE_FAILED;
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_3phase_rebalance_123(ns_3phase_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto f123 = northstar::solvers::make_ieee123_unbalanced_feeder();
+        const auto r = northstar::solvers::optimize_v12_phase_rebalancing(f123);
+
+        out->oracle_ok = (r.before_report.all_ok && r.after_report.all_ok) ? 1 : 0;
+        out->num_nodes = r.num_nodes;
+        out->num_lines = r.num_lines;
+        out->nodes_rephased = r.nodes_rephased;
+        out->vuf_before_pct = r.vuf_before_pct;
+        out->vuf_after_pct = r.vuf_after_pct;
+        out->vuf_reduction_pct = r.vuf_reduction_pct;
+        out->loss_before_kw = r.loss_before_kw;
+        out->loss_after_kw = r.loss_after_kw;
+        out->loss_reduction_pct = r.loss_reduction_pct;
+        out->min_v_after_pu = r.after_report.min_v_pu;
+        out->max_v_after_pu = r.after_report.max_v_pu;
+        out->max_mismatch_pu = r.after_report.max_mismatch_pu;
         out->runtime_ms = r.runtime_ms;
 
         return (out->oracle_ok == 1) ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;

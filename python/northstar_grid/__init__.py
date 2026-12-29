@@ -1,6 +1,7 @@
 """
-NorthStar-Grid v5.0.0 — Zero-Dependency Python ctypes SDK
-Wraps lib/libnorthstar_grid.so with exact C ABI struct bindings.
+NorthStar-Grid v6.0.0 — Zero-Dependency Python ctypes SDK
+Wraps lib/libnorthstar_grid.so with exact C ABI v6 struct bindings
+(100% backwards-compatible with all v5 symbols).
 """
 
 from __future__ import annotations
@@ -65,6 +66,47 @@ class _NSWLSResult(ctypes.Structure):
     ]
 
 
+class _NSHVDCResult(ctypes.Structure):
+    _fields_ = [
+        ("converged", ctypes.c_int32),
+        ("oracle_ok", ctypes.c_int32),
+        ("iterations", ctypes.c_int32),
+        ("ac_buses", ctypes.c_int32),
+        ("dc_buses", ctypes.c_int32),
+        ("converters", ctypes.c_int32),
+        ("max_ac_mismatch_pu", ctypes.c_double),
+        ("max_dc_mismatch_pu", ctypes.c_double),
+        ("max_conv_balance_err_pu", ctypes.c_double),
+        ("min_v_dc_pu", ctypes.c_double),
+        ("max_v_dc_pu", ctypes.c_double),
+        ("max_conv_loading_pct", ctypes.c_double),
+        ("total_dc_loss_mw", ctypes.c_double),
+        ("total_conv_loss_mw", ctypes.c_double),
+        ("wind_delivered_mw", ctypes.c_double),
+        ("ai_dc_delivered_mw", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NS3PhaseResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("num_nodes", ctypes.c_int32),
+        ("num_lines", ctypes.c_int32),
+        ("nodes_rephased", ctypes.c_int32),
+        ("vuf_before_pct", ctypes.c_double),
+        ("vuf_after_pct", ctypes.c_double),
+        ("vuf_reduction_pct", ctypes.c_double),
+        ("loss_before_kw", ctypes.c_double),
+        ("loss_after_kw", ctypes.c_double),
+        ("loss_reduction_pct", ctypes.c_double),
+        ("min_v_after_pu", ctypes.c_double),
+        ("max_v_after_pu", ctypes.c_double),
+        ("max_mismatch_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
 @dataclass(frozen=True)
 class PowerFlowResult:
     converged: bool
@@ -115,6 +157,45 @@ class WLSCyberResult:
     runtime_ms: float
 
 
+@dataclass(frozen=True)
+class HVDCHybridResult:
+    converged: bool
+    oracle_ok: bool
+    iterations: int
+    ac_buses: int
+    dc_buses: int
+    converters: int
+    max_ac_mismatch_pu: float
+    max_dc_mismatch_pu: float
+    max_conv_balance_err_pu: float
+    min_v_dc_pu: float
+    max_v_dc_pu: float
+    max_conv_loading_pct: float
+    total_dc_loss_mw: float
+    total_conv_loss_mw: float
+    wind_delivered_mw: float
+    ai_dc_delivered_mw: float
+    runtime_ms: float
+
+
+@dataclass(frozen=True)
+class ThreePhaseRebalanceResult:
+    oracle_ok: bool
+    num_nodes: int
+    num_lines: int
+    nodes_rephased: int
+    vuf_before_pct: float
+    vuf_after_pct: float
+    vuf_reduction_pct: float
+    loss_before_kw: float
+    loss_after_kw: float
+    loss_reduction_pct: float
+    min_v_after_pu: float
+    max_v_after_pu: float
+    max_mismatch_pu: float
+    runtime_ms: float
+
+
 def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
     if lib_path:
         p = pathlib.Path(lib_path)
@@ -139,7 +220,7 @@ def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
 
 
 class NorthStarGrid:
-    """Zero-dependency ctypes binding to libnorthstar_grid.so."""
+    """Zero-dependency ctypes binding to libnorthstar_grid.so (ABI v6)."""
 
     def __init__(self, lib_path: Optional[str] = None) -> None:
         self.lib_path = _find_library(lib_path)
@@ -165,6 +246,12 @@ class NorthStarGrid:
             ctypes.POINTER(_NSWLSResult),
         ]
         self._lib.ns_grid_wls_cyber_check_ieee30.restype = ctypes.c_int32
+
+        self._lib.ns_grid_hvdc_hybrid_ieee30.argtypes = [ctypes.POINTER(_NSHVDCResult)]
+        self._lib.ns_grid_hvdc_hybrid_ieee30.restype = ctypes.c_int32
+
+        self._lib.ns_grid_3phase_rebalance_123.argtypes = [ctypes.POINTER(_NS3PhaseResult)]
+        self._lib.ns_grid_3phase_rebalance_123.restype = ctypes.c_int32
 
     def version(self) -> str:
         raw = self._lib.ns_grid_version()
@@ -248,10 +335,59 @@ class NorthStarGrid:
             runtime_ms=float(out.runtime_ms),
         )
 
+    def hvdc_hybrid_ieee30(self) -> HVDCHybridResult:
+        out = _NSHVDCResult()
+        rc = self._lib.ns_grid_hvdc_hybrid_ieee30(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_hvdc_hybrid_ieee30 failed with code {rc}")
+        return HVDCHybridResult(
+            converged=bool(out.converged),
+            oracle_ok=bool(out.oracle_ok),
+            iterations=int(out.iterations),
+            ac_buses=int(out.ac_buses),
+            dc_buses=int(out.dc_buses),
+            converters=int(out.converters),
+            max_ac_mismatch_pu=float(out.max_ac_mismatch_pu),
+            max_dc_mismatch_pu=float(out.max_dc_mismatch_pu),
+            max_conv_balance_err_pu=float(out.max_conv_balance_err_pu),
+            min_v_dc_pu=float(out.min_v_dc_pu),
+            max_v_dc_pu=float(out.max_v_dc_pu),
+            max_conv_loading_pct=float(out.max_conv_loading_pct),
+            total_dc_loss_mw=float(out.total_dc_loss_mw),
+            total_conv_loss_mw=float(out.total_conv_loss_mw),
+            wind_delivered_mw=float(out.wind_delivered_mw),
+            ai_dc_delivered_mw=float(out.ai_dc_delivered_mw),
+            runtime_ms=float(out.runtime_ms),
+        )
+
+    def three_phase_rebalance_123(self) -> ThreePhaseRebalanceResult:
+        out = _NS3PhaseResult()
+        rc = self._lib.ns_grid_3phase_rebalance_123(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_3phase_rebalance_123 failed with code {rc}")
+        return ThreePhaseRebalanceResult(
+            oracle_ok=bool(out.oracle_ok),
+            num_nodes=int(out.num_nodes),
+            num_lines=int(out.num_lines),
+            nodes_rephased=int(out.nodes_rephased),
+            vuf_before_pct=float(out.vuf_before_pct),
+            vuf_after_pct=float(out.vuf_after_pct),
+            vuf_reduction_pct=float(out.vuf_reduction_pct),
+            loss_before_kw=float(out.loss_before_kw),
+            loss_after_kw=float(out.loss_after_kw),
+            loss_reduction_pct=float(out.loss_reduction_pct),
+            min_v_after_pu=float(out.min_v_after_pu),
+            max_v_after_pu=float(out.max_v_after_pu),
+            max_mismatch_pu=float(out.max_mismatch_pu),
+            runtime_ms=float(out.runtime_ms),
+        )
+
 
 __all__ = [
     "NorthStarGrid",
     "PowerFlowResult",
     "CPFResult",
     "WLSCyberResult",
+    "HVDCHybridResult",
+    "ThreePhaseRebalanceResult",
 ]
