@@ -1,7 +1,7 @@
 """
-NorthStar-Grid v6.0.0 — Zero-Dependency Python ctypes SDK
-Wraps lib/libnorthstar_grid.so with exact C ABI v6 struct bindings
-(100% backwards-compatible with all v5 symbols).
+NorthStar-Grid v7.0.0 — Zero-Dependency Python ctypes SDK
+Wraps lib/libnorthstar_grid.so with exact C ABI v7 struct bindings
+(100% backwards-compatible with all v5 & v6 symbols).
 """
 
 from __future__ import annotations
@@ -107,6 +107,40 @@ class _NS3PhaseResult(ctypes.Structure):
     ]
 
 
+class _NSModalResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("num_machines", ctypes.c_int32),
+        ("base_states", ctypes.c_int32),
+        ("pss_states", ctypes.c_int32),
+        ("interarea_freq_hz", ctypes.c_double),
+        ("damping_before_pct", ctypes.c_double),
+        ("damping_after_pct", ctypes.c_double),
+        ("best_k_pss", ctypes.c_double),
+        ("max_eigen_residual", ctypes.c_double),
+        ("max_part_sum_err", ctypes.c_double),
+        ("eigen_speedup_x", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSDLROPFResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("branches", ctypes.c_int32),
+        ("temp_violations", ctypes.c_int32),
+        ("static_cost_per_hr", ctypes.c_double),
+        ("dlr_cost_per_hr", ctypes.c_double),
+        ("cost_savings_pct", ctypes.c_double),
+        ("avg_ampacity_gain_pct", ctypes.c_double),
+        ("max_conductor_temp_c", ctypes.c_double),
+        ("max_heat_err_w_m", ctypes.c_double),
+        ("dlr_kirchhoff_mis_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
 @dataclass(frozen=True)
 class PowerFlowResult:
     converged: bool
@@ -196,6 +230,38 @@ class ThreePhaseRebalanceResult:
     runtime_ms: float
 
 
+@dataclass(frozen=True)
+class ModalStabilityResult:
+    oracle_ok: bool
+    num_machines: int
+    base_states: int
+    pss_states: int
+    interarea_freq_hz: float
+    damping_before_pct: float
+    damping_after_pct: float
+    best_k_pss: float
+    max_eigen_residual: float
+    max_part_sum_err: float
+    eigen_speedup_x: float
+    runtime_ms: float
+
+
+@dataclass(frozen=True)
+class DLROPFResult:
+    oracle_ok: bool
+    buses: int
+    branches: int
+    temp_violations: int
+    static_cost_per_hr: float
+    dlr_cost_per_hr: float
+    cost_savings_pct: float
+    avg_ampacity_gain_pct: float
+    max_conductor_temp_c: float
+    max_heat_err_w_m: float
+    dlr_kirchhoff_mis_pu: float
+    runtime_ms: float
+
+
 def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
     if lib_path:
         p = pathlib.Path(lib_path)
@@ -252,6 +318,12 @@ class NorthStarGrid:
 
         self._lib.ns_grid_3phase_rebalance_123.argtypes = [ctypes.POINTER(_NS3PhaseResult)]
         self._lib.ns_grid_3phase_rebalance_123.restype = ctypes.c_int32
+
+        self._lib.ns_grid_modal_pss_kundur.argtypes = [ctypes.POINTER(_NSModalResult)]
+        self._lib.ns_grid_modal_pss_kundur.restype = ctypes.c_int32
+
+        self._lib.ns_grid_dlr_opf_ieee30.argtypes = [ctypes.POINTER(_NSDLROPFResult)]
+        self._lib.ns_grid_dlr_opf_ieee30.restype = ctypes.c_int32
 
     def version(self) -> str:
         raw = self._lib.ns_grid_version()
@@ -382,6 +454,46 @@ class NorthStarGrid:
             runtime_ms=float(out.runtime_ms),
         )
 
+    def modal_pss_kundur(self) -> ModalStabilityResult:
+        out = _NSModalResult()
+        rc = self._lib.ns_grid_modal_pss_kundur(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_modal_pss_kundur failed with code {rc}")
+        return ModalStabilityResult(
+            oracle_ok=bool(out.oracle_ok),
+            num_machines=int(out.num_machines),
+            base_states=int(out.base_states),
+            pss_states=int(out.pss_states),
+            interarea_freq_hz=float(out.interarea_freq_hz),
+            damping_before_pct=float(out.damping_before_pct),
+            damping_after_pct=float(out.damping_after_pct),
+            best_k_pss=float(out.best_k_pss),
+            max_eigen_residual=float(out.max_eigen_residual),
+            max_part_sum_err=float(out.max_part_sum_err),
+            eigen_speedup_x=float(out.eigen_speedup_x),
+            runtime_ms=float(out.runtime_ms),
+        )
+
+    def dlr_opf_ieee30(self) -> DLROPFResult:
+        out = _NSDLROPFResult()
+        rc = self._lib.ns_grid_dlr_opf_ieee30(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_dlr_opf_ieee30 failed with code {rc}")
+        return DLROPFResult(
+            oracle_ok=bool(out.oracle_ok),
+            buses=int(out.buses),
+            branches=int(out.branches),
+            temp_violations=int(out.temp_violations),
+            static_cost_per_hr=float(out.static_cost_per_hr),
+            dlr_cost_per_hr=float(out.dlr_cost_per_hr),
+            cost_savings_pct=float(out.cost_savings_pct),
+            avg_ampacity_gain_pct=float(out.avg_ampacity_gain_pct),
+            max_conductor_temp_c=float(out.max_conductor_temp_c),
+            max_heat_err_w_m=float(out.max_heat_err_w_m),
+            dlr_kirchhoff_mis_pu=float(out.dlr_kirchhoff_mis_pu),
+            runtime_ms=float(out.runtime_ms),
+        )
+
 
 __all__ = [
     "NorthStarGrid",
@@ -390,4 +502,6 @@ __all__ = [
     "WLSCyberResult",
     "HVDCHybridResult",
     "ThreePhaseRebalanceResult",
+    "ModalStabilityResult",
+    "DLROPFResult",
 ]

@@ -18,12 +18,12 @@ def main() -> int:
     print("=== NorthStar-Grid v6.0.0 C ABI v6 + Python ctypes SDK E2E Test ===")
     ng = NorthStarGrid()
 
-    # 1. ns_grid_version & ns_grid_abi_version
+    # 1. ns_grid_version & ns_grid_abi_version (backwards-compatible ABI >= 6)
     ver = ng.version()
     abi = ng.abi_version()
-    assert ver == "6.0.0", f"Expected version 6.0.0, got {ver!r}"
-    assert abi == 6, f"Expected ABI version 6, got {abi}"
-    print(f"  [PASS] ns_grid_version() = {ver!r}, ns_grid_abi_version() = {abi}")
+    assert abi >= 6, f"Expected ABI version >= 6, got {abi}"
+    assert ver and int(ver.split(".")[0]) >= 6, f"Expected major version >= 6, got {ver!r}"
+    print(f"  [PASS] ns_grid_version() = {ver!r}, ns_grid_abi_version() = {abi} (v6 ABI compatible)")
 
     # 2-5. Verify v5 symbols remain 100% functional
     pf30 = ng.solve_ieee30()

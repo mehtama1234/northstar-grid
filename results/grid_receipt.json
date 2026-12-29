@@ -1,25 +1,26 @@
 {
   "payload": {
-    "engine": "NorthStar-Grid v6.0.0",
-    "contract": "No Self-Grading \u2014 Frozen External FP64 Kirchhoff v1 (< 1e-8 p.u.) + SCUC/N-1-1 v3 + WLS/Cyber/OTS v4 + CPF/Stochastic-OPF v5 + HVDC-AC/3-Phase-Dist v6 Oracles + C ABI v6 + ASan/UBSan",
-    "timestamp_utc": "2026-12-29T20:38:04Z",
+    "engine": "NorthStar-Grid v7.0.0",
+    "contract": "No Self-Grading \u2014 Frozen External FP64 Kirchhoff v1 (< 1e-8 p.u.) + SCUC/N-1-1 v3 + WLS/Cyber/OTS v4 + CPF/Stochastic-OPF v5 + HVDC-AC/3-Phase-Dist v6 + Modal-PSS/IEEE-738-DLR v7 Oracles + C ABI v7 + ASan/UBSan",
+    "timestamp_utc": "2026-12-29T22:32:59Z",
     "host": {
       "machine": "x86_64",
       "system": "Linux",
       "omp_threads": 4
     },
     "gates": {
-      "gate1_oracle_v1_v3_v4_v5_v6_sha256_lock": "PASS",
+      "gate1_oracle_v1_v3_v4_v5_v6_v7_sha256_lock": "PASS",
       "gate2_v1_oracle_asan_ubsan": "PASS",
       "gate3_v2_physics_asan_ubsan": "PASS",
       "gate4_v3_oracle_asan_ubsan": "PASS",
       "gate5_v4_oracle_asan_ubsan": "PASS",
       "gate6_v5_oracle_asan_ubsan": "PASS",
       "gate7_v6_oracle_asan_ubsan": "PASS",
-      "gate8_cabi_v6_shared_lib_and_v5_v6_python_sdk_e2e": "PASS",
-      "gate9_zero_warning_avx2_build": "PASS",
-      "gate10_4t_v2_v3_v4_v5_v6_benchmarks_and_oracles": "PASS",
-      "gate11_receipt_sha256_signature_and_dashboard": "PASS"
+      "gate8_v7_oracle_asan_ubsan": "PASS",
+      "gate9_cabi_v7_shared_lib_and_v5_v6_v7_python_sdk_e2e": "PASS",
+      "gate10_zero_warning_avx2_build": "PASS",
+      "gate11_4t_v2_to_v7_benchmarks_and_oracles": "PASS",
+      "gate12_receipt_sha256_signature_and_dashboard": "PASS"
     },
     "file_sha256": {
       "oracle/ac_powerflow_oracle.hpp": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
@@ -33,6 +34,8 @@
       "oracle/ORACLE_V5.sha256": "d5f015b7e68b0e5cd593431f5bbd9c23e400a46c58753e89d6996b008fec81ac",
       "oracle/grid_v6_oracle.hpp": "def980f62a77d24c2a4d779d542db8ed2b3a30b4f69d5dfe9524b4359422ec08",
       "oracle/ORACLE_V6.sha256": "d00cf9bc8e3d2e2e74d9ed0779222b097b26bff2e8307dd9f20aa79c87a0e249",
+      "oracle/grid_v7_oracle.hpp": "1a8fd8773a050a181470d7563d0a6fdbce17ad227ea8517039d09819a557469b",
+      "oracle/ORACLE_V7.sha256": "cc51dbb72594c4e45c55631108b1d5a81f09a7984a2ed0ed5f0fe925923aeba4",
       "data/ieee_grids.hpp": "fc1204f79dc88aee7da56346617688026926999e04383763e7bd8f07696d3179",
       "data/grid_5000.hpp": "4325650c4b141af4291724edaa06707dcbb197eb8d86803dc835faf01001800c",
       "data/grid_10000.hpp": "ae9cc79cceb4498f064efa44142cdf02ca538ed4e218bcdf4038c38cb82109a8",
@@ -51,35 +54,51 @@
       "solvers/v10_stochastic_ac_opf.hpp": "bfbe026f555de3b21801d663a8a12851d61a31f1cda8ecec3850a27360d81d8a",
       "solvers/v11_hvdc_ac_hybrid.hpp": "303b29116fa5e2cf1e597bdd0f150f9727569a365a19fd547f1ccbef69e8ba15",
       "solvers/v12_three_phase_dist.hpp": "6cc79ef47f9ba68bc5af1333f98ad1f4d7641a19afc0703a84b169e794c89ed7",
-      "cabi/northstar_grid_cabi.h": "9e29d9ada4696599e34831857cfaa0fe13e9911978fb5bdbfa1471dace6e901b",
-      "cabi/northstar_grid_cabi.cpp": "a3c829f32b8f48216365fbcac99d5ca0084034e5dcd4f0360cf908df261c9312",
-      "python/northstar_grid/__init__.py": "150bb83d78780fcb4eb1b3f915730dcce46596aea8ef91cc7313dfa3fdba075c",
+      "solvers/v13_modal_stability.hpp": "7e1975233be11cdf02c61fe5749def9495ff27d5c821c4233c3b1500a3436803",
+      "solvers/v14_ieee738_dlr_opf.hpp": "c61e6506ebdb8fd50c7addba188cdae288877d503d73ef9f71d6801b321e8529",
+      "cabi/northstar_grid_cabi.h": "afd9ba91f6331961a406d2f9b5f27d7dbb7c7a6b9bee6e33d17a4201027adcc7",
+      "cabi/northstar_grid_cabi.cpp": "cef460aac636449db78434c09d67f0bf3fc08243da3c279f2aa43c871aef4cac",
+      "python/northstar_grid/__init__.py": "da794f072da54bbad34478fc3259cf660a9c09253021f9fa2cb64cc8dddd949a",
       "tests/test_v2_physics.cpp": "5c259bc2229cd569b8973803cb04883e88efde38ad4ff0758b3454ada19f1def",
       "tests/test_v3_oracle.cpp": "65b730ceaf4b3eb7ecb5e73f347334f453b2d58f5151c3a4bdfb7e6c377572b9",
       "tests/test_v4_oracle.cpp": "ee5967d4199608702c13d048df854ceab63e4ece50b44f2ff3eb5a64348be9fe",
       "tests/test_v5_oracle.cpp": "b62dd328e01833f63f390268cddae6061ed9ecb3dcf8aa02919798929d61304e",
       "tests/test_v6_oracle.cpp": "3c5b9259a0468d2fa0567015449fc15f5979a70878cb50b5bb166699c687bce7",
+      "tests/test_v7_oracle.cpp": "c55263506a2ec02db1361194091e823b844377fd169ec93c42f4394ac7cf7b83",
       "tests/test_cabi_v5.py": "8f245a88aa93c1f024d9714defd38af1dd2230c955aee39ce3f1a0fb47187b99",
-      "tests/test_cabi_v6.py": "4d13ad27b9539a45d0a52f1279717b8b499887147fd1aae8de68cc34415301db",
+      "tests/test_cabi_v6.py": "0f5cbc4a5f52eea7e96ac997d2afadcb5d4fa83f71840b361ddaa6ee92613e0d",
+      "tests/test_cabi_v7.py": "bc47da56121d62f1e9ef8f06a62ac1ad8843d4539c500cd0a929737830ca9371",
       "scripts/bench_grid.cpp": "0a708a8a68c1c5260437c1c3c8870b926b39851edd7de0fdb612ba51830c237f",
       "scripts/bench_grid_v3.cpp": "7bd5ff0bcab4891635e49f8eb8e4da24d465711c6a8facb0314a4473c91122a6",
       "scripts/bench_grid_v4.cpp": "87bea3fb68d72bde5c85e394b0db4210ee56d7e0f7346a955fa94bbdb5371e78",
       "scripts/bench_grid_v5.cpp": "d1fc0867513c14be742925c43eccbe72dc55cadb0aee3625333da3adb5c8e6e6",
       "scripts/bench_grid_v6.cpp": "9f74a99ab2cabe31a93b9b779c7b95b523af336e7bd86e3a9b1fbcb1a0b3dd81",
-      "results/grid_v2_results.json": "65c9616ee68e4d28107e68ea2bcd4e12401f75263495f45217f404a9d213a728",
-      "results/grid_v3_results.json": "47d9a20f15ee25b253439f7bc2dbe2dd7fdd7a5f8788926e1cb5be8a4fdeb497",
-      "results/grid_v4_results.json": "096aef810ae15bdab6bcd7f1bffea33352b3eca09236ff7fd7f78f189183e180",
-      "results/grid_v5_results.json": "947c349c343e9bbe6f8441cfcd76ad09e082b3f4868d613fe395ed9e105c1151",
-      "results/grid_v6_results.json": "8df94030b9dc0da57337e6eb80aed2d3888102e57478cbf4b5f0b4da0725d251",
-      "results/leaderboard_grid_4t.json": "eace25d1487be21b524e63e6b349c60d83a50220212453571156e1442a438672"
+      "scripts/bench_grid_v7.cpp": "ce4353f36cac3f5e4f878085cef7ef33564619313b0c00dc1c1828ec2e688dac",
+      "results/grid_v2_results.json": "36f31cdae26086f3bfedffd799288263d1b1f0156b44e5a83f90718d656b734f",
+      "results/grid_v3_results.json": "b4b25cfaaf909fcec52c62fc5966dc1e3c6ec26c01e88fba79984bcfa0b758e1",
+      "results/grid_v4_results.json": "ac53160def238b0a731df469c2c422699a66b01db1add94d09e4298893d9a933",
+      "results/grid_v5_results.json": "6dbc53764755dc5de9ff18eb615b4c432ee3d42a0dbcfee96f715ae4bd9f6033",
+      "results/grid_v6_results.json": "d89c3b7f553c3dc1b7f07bc5ad7d84647220bb787dfe6561a9bcc3705a16a049",
+      "results/grid_v7_benchmarks.json": "ef815f90800edb25601cef8a3bb30265c6a2d4a769e26b531198ad4e73eac32e",
+      "results/leaderboard_grid_4t.json": "25e7b1dc41618caa2b54be88f2ae5993417472647ed48734c98ab3f8bc72698e"
     },
     "summary": {
+      "modal_stability_v13": {
+        "Kundur-2Area-4Gen": "f_ia=0.5332 Hz, zeta 0.54%->32.54%, eig_res=9.64e-14, speedup=2.14x",
+        "NewEngland-39Bus-10Gen": "f_ia=0.5379 Hz, zeta 1.76%->19.60%, eig_res=3.13e-13, speedup=3.14x"
+      },
+      "dlr_ac_opf_v14": {
+        "IEEE-14-DLR": "$6509.47->$5812.80/hr (-10.70%), ampacity +96.0%, max_Tc=41.60C, AC_mis=9.90e-15",
+        "IEEE-30-DLR": "$6676.35->$5806.01/hr (-13.04%), ampacity +95.9%, max_Tc=49.74C, AC_mis=1.01e-14",
+        "IEEE-118-DLR": "$70753.70->$67562.71/hr (-4.51%), ampacity +96.1%, max_Tc=66.18C, AC_mis=3.95e-14"
+      },
+      "dlr_corridor_sweep_v14": "N=65536, 13.17->4.20 ms (3.14x), diff=9.09e-13 A",
       "hvdc_ac_hybrid_4term": "IEEE-30 + 4T +/-500kV VSC-HVDC: 150 MW Wind -> 100 MW AI-DC, ac_mis=1.49e-14, dc_mis=8.01e-14, conv_bal=1.02e-16, Oracle v6=PASS",
       "three_phase_rebalancing": {
         "IEEE-37-Unbalanced-EV-AI": "VUF 2.54%->0.043% (-98.3%), Loss 95.8->29.3 kW (-69.5%), mis=3.88e-14",
         "IEEE-123-Unbalanced-EV-AI": "VUF 2.57%->0.029% (-98.9%), Loss 135.7->40.1 kW (-70.5%), mis=1.03e-13"
       },
-      "cabi_python_sdk": "libnorthstar_grid.so ABI v6 (8 exported symbols, v5+v6 100% E2E PASS)",
+      "cabi_python_sdk": "libnorthstar_grid.so ABI v7 (10 exported symbols, v5+v6+v7 100% E2E PASS)",
       "grids_verified": [
         "IEEE-14",
         "IEEE-30",
@@ -96,8 +115,8 @@
         "IEEE-57": "lambda_max=10.7380, +6038.8 MW, Vmin=0.5242"
       },
       "stochastic_ac_opf_s5": "E[Cost] $5973.15->$5924.47 (-0.82%), CVaR95 $7247.25->$6815.25 (-5.96%), 6/6 PASS",
-      "synthetic_5000_v2_rcm_ms": 598.72,
-      "synthetic_10000_v2_rcm_ms": 1776.41,
+      "synthetic_5000_v2_rcm_ms": 487.66,
+      "synthetic_10000_v2_rcm_ms": 1506.24,
       "synthetic_10000_bw_reduction": "1989->26 (76.5x)",
       "wls_cyber_defense_verified": {
         "IEEE-30": "J 567.4->128.1, max|dV|=2.71e-03",
@@ -124,5 +143,5 @@
       "microgrid_hours_verified": 24
     }
   },
-  "receipt_payload_sha256": "4dd9e459d1a2a49d41b9cbc6c3345fdf467100b5a6c26548a178fc3430ff5476"
+  "receipt_payload_sha256": "5c7150c794fd138a6c764094b20787d973bb18c052fedb37c89e12aea09ffe6d"
 }

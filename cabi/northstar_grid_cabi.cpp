@@ -1,7 +1,7 @@
 // ============================================================================
-// NorthStar-Grid v6.0.0 — C ABI Implementation (libnorthstar_grid.so)
+// NorthStar-Grid v7.0.0 — C ABI Implementation (libnorthstar_grid.so)
 // Compiled with:
-//   g++ -O3 -march=native -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror
+//   g++ -O3 -march=native -mavx2 -mfma -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror
 //       cabi/northstar_grid_cabi.cpp -o lib/libnorthstar_grid.so
 // ============================================================================
 
@@ -12,11 +12,14 @@
 #include "../oracle/grid_v4_oracle.hpp"
 #include "../oracle/grid_v5_oracle.hpp"
 #include "../oracle/grid_v6_oracle.hpp"
+#include "../oracle/grid_v7_oracle.hpp"
 #include "../solvers/v2_rcm_sparse_pf.hpp"
 #include "../solvers/v7_wls_state_estimation.hpp"
 #include "../solvers/v9_continuation_pf.hpp"
 #include "../solvers/v11_hvdc_ac_hybrid.hpp"
 #include "../solvers/v12_three_phase_dist.hpp"
+#include "../solvers/v13_modal_stability.hpp"
+#include "../solvers/v14_ieee738_dlr_opf.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -69,7 +72,7 @@ int32_t solve_grid_pf_rcm(const northstar::Grid& grid, ns_pf_result_t* out) {
 extern "C" {
 
 NS_GRID_API const char* ns_grid_version(void) {
-    return "6.0.0";
+    return "7.0.0";
 }
 
 NS_GRID_API int32_t ns_grid_abi_version(void) {
@@ -207,6 +210,62 @@ NS_GRID_API int32_t ns_grid_3phase_rebalance_123(ns_3phase_result_t* out) {
         out->runtime_ms = r.runtime_ms;
 
         return (out->oracle_ok == 1) ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_modal_pss_kundur(ns_modal_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto model = northstar::solvers::make_kundur_2area_4gen();
+        const auto r = northstar::solvers::optimize_v13_pss_damping(model);
+        const auto& rep = r.oracle_report;
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->num_machines = r.num_machines;
+        out->base_states = r.base_states;
+        out->pss_states = r.pss_states;
+        out->interarea_freq_hz = rep.before_report.critical_interarea_freq_hz;
+        out->damping_before_pct = 100.0 * rep.before_report.critical_interarea_damping;
+        out->damping_after_pct = 100.0 * rep.after_report.min_oscillatory_damping;
+        out->best_k_pss = r.best_K_pss;
+        out->max_eigen_residual = std::max({rep.before_report.max_right_residual,
+                                            rep.after_report.max_right_residual,
+                                            rep.after_report.max_left_residual});
+        out->max_part_sum_err = rep.after_report.max_participation_sum_err;
+        out->eigen_speedup_x = r.eigen_speedup_x;
+        out->runtime_ms = r.total_opt_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_dlr_opf_ieee30(ns_dlr_opf_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto prob = northstar::solvers::make_ieee30_dlr_problem();
+        const auto sol = northstar::solvers::solve_v14_dlr_ac_opf(prob);
+        const auto rep = northstar::oracle_v7::verify_dlr_ac_opf(prob, sol);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->buses = static_cast<int32_t>(prob.base_grid.buses.size());
+        out->branches = static_cast<int32_t>(prob.base_grid.branches.size());
+        out->temp_violations = rep.temp_violations;
+        out->static_cost_per_hr = rep.static_cost_per_hr;
+        out->dlr_cost_per_hr = rep.dlr_cost_per_hr;
+        out->cost_savings_pct = rep.cost_savings_pct;
+        out->avg_ampacity_gain_pct = rep.avg_ampacity_gain_pct;
+        out->max_conductor_temp_c = rep.max_conductor_temp_c;
+        out->max_heat_err_w_m = rep.max_heat_balance_err_w_m;
+        out->dlr_kirchhoff_mis_pu = rep.dlr_kirchhoff_mismatch_pu;
+        out->runtime_ms = sol.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
     } catch (...) {
         return NS_GRID_ERR_EXCEPTION;
     }

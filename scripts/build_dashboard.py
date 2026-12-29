@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-NorthStar-Grid v6.0.0 — Zero-CDN Interactive Dashboard Generator
+NorthStar-Grid v7.0.0 — Zero-CDN Interactive Dashboard Generator
 Populates site/index.html directly from verified silicon results:
   - results/grid_v2_results.json
   - results/grid_v3_results.json
   - results/grid_v4_results.json
   - results/grid_v5_results.json
   - results/grid_v6_results.json
+  - results/grid_v7_benchmarks.json
   - results/grid_receipt.json
 """
 
@@ -19,6 +20,7 @@ v3 = json.loads((ROOT / "results/grid_v3_results.json").read_text())
 v4 = json.loads((ROOT / "results/grid_v4_results.json").read_text())
 v5 = json.loads((ROOT / "results/grid_v5_results.json").read_text())
 v6 = json.loads((ROOT / "results/grid_v6_results.json").read_text())
+v7 = json.loads((ROOT / "results/grid_v7_benchmarks.json").read_text())
 receipt = json.loads((ROOT / "results/grid_receipt.json").read_text())
 
 payload = receipt["payload"]
@@ -78,17 +80,21 @@ scaling.append({
 })
 
 embedded = {
-    "engine": "NorthStar-Grid v6.0.0",
-    "measured_on_silicon": v6["measured_on_silicon"],
-    "gpu_measured": v6["gpu_measured"],
-    "omp_threads": v6["omp_threads"],
+    "engine": "NorthStar-Grid v7.0.0",
+    "measured_on_silicon": v7["measured_on_silicon"],
+    "gpu_measured": v7["gpu_measured"],
+    "omp_threads": v7["omp_threads"],
     "oracle_v1_sha256": digests["oracle/ac_powerflow_oracle.hpp"],
     "oracle_v3_sha256": digests["oracle/grid_v3_oracle.hpp"],
     "oracle_v4_sha256": digests["oracle/grid_v4_oracle.hpp"],
     "oracle_v5_sha256": digests["oracle/grid_v5_oracle.hpp"],
     "oracle_v6_sha256": digests["oracle/grid_v6_oracle.hpp"],
+    "oracle_v7_sha256": digests["oracle/grid_v7_oracle.hpp"],
     "receipt_sha256": receipt["receipt_payload_sha256"],
     "timestamp_utc": payload["timestamp_utc"],
+    "modal_stability_v13": v7["modal_stability_v13"],
+    "ieee738_physics_v14": v7["ieee738_physics_v14"],
+    "dlr_ac_opf_v14": v7["dlr_ac_opf_v14"],
     "hvdc_ac_hybrid": v6["hvdc_ac_hybrid"],
     "three_phase_distribution": v6["three_phase_distribution"],
     "cpf_voltage_stability": v5["cpf_voltage_stability"],
@@ -111,7 +117,7 @@ html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NorthStar-Grid v6.0.0 — Hybrid VSC-HVDC, 3-Phase Distribution, CPF, Stochastic OPF &amp; 10,000-Bus Grid Dashboard</title>
+<title>NorthStar-Grid v7.0.0 — Modal Stability/PSS, IEEE 738 DLR AC-OPF, Hybrid VSC-HVDC, 3-Phase Dist &amp; 10,000-Bus Dashboard</title>
 <style>
   :root {{
     --bg: #0b101b;
@@ -204,8 +210,8 @@ html = f"""<!DOCTYPE html>
 <div class="wrap">
   <header>
     <div>
-      <h1>NorthStar-Grid v6.0.0</h1>
-      <div class="sub">Hybrid AC / 4-Terminal &plusmn;500 kV VSC-HVDC Overlay (v11), Three-Phase Unbalanced Distribution BFS &amp; Phase-Rebalancing (v12), C ABI v6 + Python SDK, CPF P-V Nose, Stochastic AC-OPF (CVaR<sub>95</sub>), 10,000-Bus RCM, WLS Cyber-Defense, OTS, N-1-1 &amp; 24h SCUC (Zero-CDN)</div>
+      <h1>NorthStar-Grid v7.0.0</h1>
+      <div class="sub">Wide-Area Small-Signal Modal Stability &amp; PSS Damping Optimizer (v13), IEEE Std 738 Dynamic Line Rating &amp; Thermal-Constrained AC-OPF (v14), C ABI v7 (10 Symbols) + Python SDK, Hybrid VSC-HVDC (v11), 3-Phase Distribution (v12), CPF, Stochastic OPF, 10,000-Bus RCM, WLS, OTS, N-1-1 &amp; SCUC (Zero-CDN)</div>
     </div>
     <div class="badges" id="header-badges"></div>
   </header>
@@ -213,17 +219,32 @@ html = f"""<!DOCTYPE html>
   <section class="kpis" id="kpi-strip"></section>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="v6">1. HVDC-AC Hybrid &amp; 3-Phase Dist (v6)</button>
-    <button class="tab" data-tab="v5">2. CPF P-V Nose &amp; Stochastic OPF (v5)</button>
-    <button class="tab" data-tab="scaling">3. Continental Scaling (14–10,000 Bus)</button>
-    <button class="tab" data-tab="wls">4. WLS State Est &amp; Cyber-Defense</button>
-    <button class="tab" data-tab="ots">5. OTS Transmission Switching</button>
-    <button class="tab" data-tab="n11">6. N-1-1 Cascade Resilience</button>
-    <button class="tab" data-tab="scuc">7. 24h SCUC + Renewables + BESS</button>
-    <button class="tab" data-tab="v2suite">8. SC-AC-OPF, RK4 &amp; Microgrid</button>
+    <button class="tab active" data-tab="v7">1. Modal/PSS &amp; IEEE 738 DLR (v7)</button>
+    <button class="tab" data-tab="v6">2. HVDC-AC Hybrid &amp; 3-Phase Dist (v6)</button>
+    <button class="tab" data-tab="v5">3. CPF P-V Nose &amp; Stochastic OPF (v5)</button>
+    <button class="tab" data-tab="scaling">4. Continental Scaling (14–10,000 Bus)</button>
+    <button class="tab" data-tab="wls">5. WLS State Est &amp; Cyber-Defense</button>
+    <button class="tab" data-tab="ots">6. OTS Transmission Switching</button>
+    <button class="tab" data-tab="n11">7. N-1-1 Cascade Resilience</button>
+    <button class="tab" data-tab="scuc">8. 24h SCUC + Renewables + BESS</button>
+    <button class="tab" data-tab="v2suite">9. SC-AC-OPF, RK4 &amp; Microgrid</button>
   </nav>
 
-  <section id="tab-v6">
+  <section id="tab-v7">
+    <div class="card" style="margin-bottom:14px">
+      <h2>Wide-Area Small-Signal Modal Stability &amp; PSS Damping Optimizer (v13, Frozen v7 Oracle)</h2>
+      <p class="desc">Householder Hessenberg + implicit double-shift Francis QR + OpenMP inverse iteration with exact right/left eigenvectors (&lt; 1e-12 residual) and participation factor normalization (&Sigma;p<sub>ki</sub>=1). IEEE PSS1A optimization damps inter-area oscillation modes from &lt; 3% to &ge; 15% across Kundur 2-Area (4-Gen) and New England 39-Bus (10-Gen).</p>
+      <div style="overflow-x:auto"><table id="tbl-v13-modal"></table></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h2>IEEE Std 738 Dynamic Line Rating (DLR) &amp; Thermal-Constrained AC-OPF (v14, Frozen v7 Oracle)</h2>
+      <p class="desc">Full IEEE Std 738 convective/radiative/solar/Joule electro-thermal solver (Drake 795 kcmil ACSR, &lt; 1e-12 W/m heat balance), RK4 transient thermal ODE, AVX2+OpenMP 65,536-scenario corridor sweep, and multi-corridor DLR-coupled AC-OPF strictly enforcing T<sub>c</sub> &le; 75 &deg;C and AC Kirchhoff &lt; 1e-11 p.u.</p>
+      <div id="v14-physics-strip" style="margin-bottom:12px;font-size:13px;color:#cbd5e1"></div>
+      <div style="overflow-x:auto"><table id="tbl-v14-dlr"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-v6" class="hidden">
     <div class="grid-2">
       <div class="card">
         <h2>4-Terminal &plusmn;500 kV VSC-HVDC Hybrid Overlay (IEEE-30, v11)</h2>
@@ -485,7 +506,7 @@ document.getElementById("kpi-strip").innerHTML = `
 `;
 
 // Tabs
-const tabIds = ["v6", "v5", "scaling", "wls", "ots", "n11", "scuc", "v2suite"];
+const tabIds = ["v7", "v6", "v5", "scaling", "wls", "ots", "n11", "scuc", "v2suite"];
 document.querySelectorAll(".tab").forEach(btn => {{
   btn.addEventListener("click", () => {{
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -1149,6 +1170,60 @@ document.getElementById("tbl-cpf").innerHTML = `
   `;
 }})();
 
+// v7: Modal Stability / PSS (v13) & IEEE 738 DLR AC-OPF (v14)
+(function renderV7() {{
+  const mods = DATA.modal_stability_v13 || [];
+  const ph = DATA.ieee738_physics_v14 || {{}};
+  const opfs = DATA.dlr_ac_opf_v14 || [];
+
+  document.getElementById("tbl-v13-modal").innerHTML = `
+    <thead><tr>
+      <th>System</th><th>Generators / States</th><th>Inter-Area Freq</th>
+      <th>Damping Before &rarr; After</th><th>Optimal K<sub>pss</sub></th>
+      <th>Max Eig Residual</th><th>Part. Sum Err</th><th>Eig Speedup</th><th>Frozen v7 Oracle</th>
+    </tr></thead>
+    <tbody>${{mods.map(m => `<tr>
+      <td><strong>${{m.system}}</strong></td>
+      <td>${{m.num_machines}}G (${{m.base_states}} &rarr; ${{m.pss_states}})</td>
+      <td>${{m.critical_interarea_freq_hz.toFixed(4)}} Hz</td>
+      <td class="pass">${{m.damping_before_pct.toFixed(2)}}% &rarr; ${{m.min_oscillatory_damping_after_pct.toFixed(2)}}%</td>
+      <td>${{m.best_K_pss.toFixed(1)}}</td>
+      <td class="pass">${{Math.max(m.max_right_residual, m.max_left_residual).toExponential(2)}}</td>
+      <td class="pass">${{m.max_part_sum_err.toExponential(2)}}</td>
+      <td class="pass">${{m.eigen_speedup_x.toFixed(2)}}x (${{m.baseline_eigen_ms.toFixed(2)}} &rarr; ${{m.optimized_eigen_ms.toFixed(2)}} ms)</td>
+      <td class="pass">${{m.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+    </tr>`).join("")}}</tbody>
+  `;
+
+  if (ph.corridor_sweep) {{
+    document.getElementById("v14-physics-strip").innerHTML =
+      `<strong>${{ph.conductor}}</strong>: Static(75&deg;C)=<strong>${{ph.static_ampacity_75c_a.toFixed(1)}} A</strong> &rarr; ` +
+      `DLR(75&deg;C)=<strong class="pass">${{ph.dlr_ampacity_75c_a.toFixed(1)}} A (+${{ph.ampacity_gain_75c_pct.toFixed(1)}}%)</strong> | ` +
+      `Heat Res=<strong>${{ph.steady_heat_residual_w_m.toExponential(2)}} W/m</strong> | ` +
+      `RK4 Transient 900s: ${{ph.transient_rk4_t0_c.toFixed(1)}}&rarr;${{ph.transient_rk4_tend_c.toFixed(1)}}&deg;C (rel E err=${{ph.transient_rel_energy_err.toExponential(2)}}) | ` +
+      `AVX2+OMP Sweep (N=${{ph.corridor_sweep.num_scenarios}}): <strong>${{ph.corridor_sweep.speedup_x.toFixed(2)}}x</strong> (${{ph.corridor_sweep.scalar_ms.toFixed(2)}}&rarr;${{ph.corridor_sweep.avx2_omp_ms.toFixed(2)}} ms, diff=${{ph.corridor_sweep.max_abs_diff_a.toExponential(2)}} A)`;
+  }}
+
+  document.getElementById("tbl-v14-dlr").innerHTML = `
+    <thead><tr>
+      <th>Corridor Grid</th><th>Buses / Branches</th><th>Static &rarr; DLR Cost ($/hr)</th>
+      <th>Cost Savings</th><th>Avg / Max Ampacity Gain</th><th>Peak T<sub>c</sub> (&le;75&deg;C)</th>
+      <th>AC Kirchhoff Mis (p.u.)</th><th>Runtime</th><th>Frozen v7 Oracle</th>
+    </tr></thead>
+    <tbody>${{opfs.map(o => `<tr>
+      <td><strong>${{o.grid}}</strong></td>
+      <td>${{o.buses}} / ${{o.branches}}</td>
+      <td>$${{o.static_cost_per_hr.toFixed(2)}} &rarr; <strong>$${{o.dlr_cost_per_hr.toFixed(2)}}</strong></td>
+      <td class="pass">-${{o.cost_savings_pct.toFixed(2)}}%</td>
+      <td class="pass">+${{o.avg_ampacity_gain_pct.toFixed(1)}}% / +${{o.max_ampacity_gain_pct.toFixed(1)}}%</td>
+      <td class="pass">${{o.max_conductor_temp_c.toFixed(2)}} &deg;C (0 viol)</td>
+      <td class="pass">${{o.dlr_kirchhoff_mismatch_pu.toExponential(2)}}</td>
+      <td>${{o.runtime_ms.toFixed(2)}} ms</td>
+      <td class="pass">${{o.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+    </tr>`).join("")}}</tbody>
+  `;
+}})();
+
 document.getElementById("footer-receipt").innerHTML =
   `Engine: ${{DATA.engine}} | Timestamp: ${{DATA.timestamp_utc}} | measured_on_silicon=${{DATA.measured_on_silicon}} | gpu_measured=${{DATA.gpu_measured}}<br>` +
   `Frozen v1 Oracle SHA-256: ${{DATA.oracle_v1_sha256}}<br>` +
@@ -1156,6 +1231,7 @@ document.getElementById("footer-receipt").innerHTML =
   `Frozen v4 Oracle SHA-256: ${{DATA.oracle_v4_sha256}}<br>` +
   `Frozen v5 Oracle SHA-256: ${{DATA.oracle_v5_sha256}}<br>` +
   `Frozen v6 Oracle SHA-256: ${{DATA.oracle_v6_sha256}}<br>` +
+  `Frozen v7 Oracle SHA-256: ${{DATA.oracle_v7_sha256}}<br>` +
   `Signed Receipt SHA-256:   ${{DATA.receipt_sha256}}`;
 </script>
 </body>
@@ -1164,6 +1240,6 @@ document.getElementById("footer-receipt").innerHTML =
 
 out_path = ROOT / "site/index.html"
 out_path.write_text(html)
-print(f"[PASS] Generated Zero-CDN v6.0.0 dashboard: {out_path} ({len(html)} bytes)")
+print(f"[PASS] Generated Zero-CDN v7.0.0 dashboard: {out_path} ({len(html)} bytes)")
 
 

@@ -2,11 +2,11 @@
 #define NORTHSTAR_GRID_CABI_H
 
 /* ============================================================================
- * NorthStar-Grid v6.0.0 — Stable Backwards-Compatible C ABI Header
- * (libnorthstar_grid.so, ABI v6 — 100% backwards compatible with all v5 symbols)
+ * NorthStar-Grid v7.0.0 — Stable Backwards-Compatible C ABI Header
+ * (libnorthstar_grid.so, ABI v7 — 100% backwards compatible with v5 & v6)
  * Pure C99/C11 interface for Python ctypes, Rust FFI, Go cgo, Julia, C#.
  * Every solver entrypoint independently verifies its output against the
- * frozen external FP64 physics oracles (v1, v4, v5, v6) before returning.
+ * frozen external FP64 physics oracles (v1, v4, v5, v6, v7) before returning.
  * ============================================================================ */
 
 #include <stdint.h>
@@ -21,7 +21,7 @@ extern "C" {
 #define NS_GRID_API
 #endif
 
-#define NS_GRID_ABI_VERSION 6
+#define NS_GRID_ABI_VERSION 7
 #define NS_GRID_OK 0
 #define NS_GRID_ERR_NULL_ARG -1
 #define NS_GRID_ERR_SOLVE_FAILED -2
@@ -112,6 +112,36 @@ typedef struct ns_3phase_result_t {
     double runtime_ms;          /* Wall-clock optimization + BFS runtime (ms) */
 } ns_3phase_result_t;
 
+typedef struct ns_modal_result_t {
+    int32_t oracle_ok;          /* 1 if frozen v7 oracle_v7::verify_pss_stabilization passed */
+    int32_t num_machines;       /* Number of generators (4 for Kundur 2-area) */
+    int32_t base_states;        /* Base electromechanical state count (16) */
+    int32_t pss_states;         /* Closed-loop PSS state count (24) */
+    double interarea_freq_hz;   /* Critical inter-area mode frequency (Hz) */
+    double damping_before_pct;  /* Pre-PSS inter-area damping ratio (%) */
+    double damping_after_pct;   /* Post-PSS minimum oscillatory damping ratio (%) */
+    double best_k_pss;          /* Optimal IEEE PSS1A gain */
+    double max_eigen_residual;  /* Max right/left eigenvector residual ||Av - lv||_inf */
+    double max_part_sum_err;    /* Max |sum_k p_{ki} - 1| participation error */
+    double eigen_speedup_x;     /* Optimized vs baseline eigensolver speedup */
+    double runtime_ms;          /* Total PSS optimization runtime (ms) */
+} ns_modal_result_t;
+
+typedef struct ns_dlr_opf_result_t {
+    int32_t oracle_ok;          /* 1 if frozen v7 oracle_v7::verify_dlr_ac_opf passed */
+    int32_t buses;              /* Number of AC buses (30) */
+    int32_t branches;           /* Number of AC branches (41) */
+    int32_t temp_violations;    /* Count of lines with Tc > T_max (must be 0) */
+    double static_cost_per_hr;  /* Static conservative rating AC-OPF cost ($/hr) */
+    double dlr_cost_per_hr;     /* IEEE 738 DLR AC-OPF cost ($/hr) */
+    double cost_savings_pct;    /* Relative cost reduction (%) */
+    double avg_ampacity_gain_pct;/* Mean corridor ampacity gain vs static (%) */
+    double max_conductor_temp_c;/* Peak steady-state conductor temperature (C) */
+    double max_heat_err_w_m;    /* Max IEEE 738 heat balance residual (W/m) */
+    double dlr_kirchhoff_mis_pu;/* Frozen v1/v7 AC Kirchhoff mismatch (p.u.) */
+    double runtime_ms;          /* Wall-clock DLR AC-OPF runtime (ms) */
+} ns_dlr_opf_result_t;
+
 /* v5.0.0 symbols (100% preserved) */
 NS_GRID_API const char* ns_grid_version(void);
 NS_GRID_API int32_t ns_grid_abi_version(void);
@@ -122,9 +152,13 @@ NS_GRID_API int32_t ns_grid_cpf_margin_ieee30(ns_cpf_result_t* out);
 NS_GRID_API int32_t ns_grid_wls_cyber_check_ieee30(double attack_sigma,
                                                    ns_wls_result_t* out);
 
-/* v6.0.0 symbols */
+/* v6.0.0 symbols (100% preserved) */
 NS_GRID_API int32_t ns_grid_hvdc_hybrid_ieee30(ns_hvdc_result_t* out);
 NS_GRID_API int32_t ns_grid_3phase_rebalance_123(ns_3phase_result_t* out);
+
+/* v7.0.0 symbols */
+NS_GRID_API int32_t ns_grid_modal_pss_kundur(ns_modal_result_t* out);
+NS_GRID_API int32_t ns_grid_dlr_opf_ieee30(ns_dlr_opf_result_t* out);
 
 #ifdef __cplusplus
 }
