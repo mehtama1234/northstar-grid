@@ -1,4 +1,4 @@
-name: NorthStar-Grid v2.0.0 CI
+name: NorthStar-Grid v4.0.0 CI
 
 on:
   push:
@@ -18,10 +18,13 @@ jobs:
           g++ --version
           python3 --version
 
-      - name: Run All 6 Verification Gates (Oracle Lock + ASan/UBSan + 4T Benchmark)
+      - name: Run All 8 Verification Gates (v1+v3+v4 Oracle Locks + ASan/UBSan + 4T Benchmarks)
         run: |
           chmod +x scripts/run_all_gates.sh
           ./scripts/run_all_gates.sh
 
-      - name: Verify Frozen Oracle Bit-Exact Lock
-        run: sha256sum -c oracle/ORACLE.sha256
+      - name: Verify Frozen Oracles Bit-Exact Locks (v1 + v3 + v4)
+        run: |
+          sha256sum -c oracle/ORACLE.sha256
+          sha256sum -c oracle/ORACLE_V3.sha256
+          sha256sum -c oracle/ORACLE_V4.sha256

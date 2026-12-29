@@ -1,21 +1,22 @@
 {
   "payload": {
-    "engine": "NorthStar-Grid v3.0.0",
-    "contract": "No Self-Grading \u2014 Frozen External FP64 Kirchhoff v1 + SCUC/N-1-1 v3 Oracles (< 1e-8 p.u.) + ASan/UBSan",
-    "timestamp_utc": "2026-12-29T00:20:55Z",
+    "engine": "NorthStar-Grid v4.0.0",
+    "contract": "No Self-Grading \u2014 Frozen External FP64 Kirchhoff v1 (< 1e-8 p.u.) + SCUC/N-1-1 v3 + WLS/Cyber/OTS v4 Oracles + ASan/UBSan",
+    "timestamp_utc": "2026-12-29T01:51:00Z",
     "host": {
       "machine": "x86_64",
       "system": "Linux",
       "omp_threads": 4
     },
     "gates": {
-      "gate1_oracle_v1_v3_sha256_lock": "PASS",
+      "gate1_oracle_v1_v3_v4_sha256_lock": "PASS",
       "gate2_v1_oracle_asan_ubsan": "PASS",
       "gate3_v2_physics_asan_ubsan": "PASS",
       "gate4_v3_oracle_asan_ubsan": "PASS",
-      "gate5_zero_warning_avx2_build": "PASS",
-      "gate6_4t_v2_v3_benchmarks_and_oracles": "PASS",
-      "gate7_receipt_sha256_signature": "PASS"
+      "gate5_v4_oracle_asan_ubsan": "PASS",
+      "gate6_zero_warning_avx2_build": "PASS",
+      "gate7_4t_v2_v3_v4_benchmarks_and_oracles": "PASS",
+      "gate8_receipt_sha256_signature": "PASS"
     },
     "file_sha256": {
       "oracle/ac_powerflow_oracle.hpp": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
@@ -23,8 +24,11 @@
       "oracle/ORACLE.sha256": "a71a62a2e2bde40653ca9a6eac754fef5b5cbb17d05ef802f591956383d8e467",
       "oracle/grid_v3_oracle.hpp": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
       "oracle/ORACLE_V3.sha256": "9ff0860c767fabaefc91a229e8021ef2e5e73c7480b6cb76a440f068330febec",
+      "oracle/grid_v4_oracle.hpp": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
+      "oracle/ORACLE_V4.sha256": "e7ca3eb382bfd20ff3438e33ccd55656978aea82fd3f175ebfc2be3015c52b06",
       "data/ieee_grids.hpp": "fc1204f79dc88aee7da56346617688026926999e04383763e7bd8f07696d3179",
       "data/grid_5000.hpp": "4325650c4b141af4291724edaa06707dcbb197eb8d86803dc835faf01001800c",
+      "data/grid_10000.hpp": "ae9cc79cceb4498f064efa44142cdf02ca538ed4e218bcdf4038c38cb82109a8",
       "solvers/v0_dense_nr.hpp": "9a44c04fc52b0952d2d5654dc4ef8eed8f72c207481f26708925b2039c1e914e",
       "solvers/v1_sparse_nr.hpp": "0fa7a1539d1a0dda855575fe4e0e2a21711228a34efeed05387342ba5cb90cd6",
       "solvers/v2_avx2_n1_screener.hpp": "5a69f7b4f74d77af5593bf0db0e9ca9309f38a1236c10ed1bde0b7a6cc4ad07d",
@@ -34,13 +38,18 @@
       "solvers/v4_transient_stability.hpp": "369ba45c486798813dae41ca1f26c5ea0ee819130596b5a6c149781fc87b239b",
       "solvers/v5_n11_cascade.hpp": "494045c36ed1c79910a69d6ebd687207db056a369a4bf085dc2eacbe9c877efb",
       "solvers/v6_scuc_renewables.hpp": "a9fc88c915a2d50d520a5be7e44423aa3b1ca7e533fcf57ded6109f0ef64cb3d",
+      "solvers/v7_wls_state_estimation.hpp": "06df6902d0fe574b79eed4c86b1e84a3dbc4dea3a6424755647e857746b11f77",
+      "solvers/v8_ots_switching.hpp": "3c5ff86483cfb0d963672723034b5f3f87cb9a35de9c00ca7d31d188f533026a",
       "tests/test_v2_physics.cpp": "5c259bc2229cd569b8973803cb04883e88efde38ad4ff0758b3454ada19f1def",
       "tests/test_v3_oracle.cpp": "65b730ceaf4b3eb7ecb5e73f347334f453b2d58f5151c3a4bdfb7e6c377572b9",
+      "tests/test_v4_oracle.cpp": "ee5967d4199608702c13d048df854ceab63e4ece50b44f2ff3eb5a64348be9fe",
       "scripts/bench_grid.cpp": "0a708a8a68c1c5260437c1c3c8870b926b39851edd7de0fdb612ba51830c237f",
       "scripts/bench_grid_v3.cpp": "7bd5ff0bcab4891635e49f8eb8e4da24d465711c6a8facb0314a4473c91122a6",
-      "results/grid_v2_results.json": "807d29150e2509a42e5e365b131591bc47bcde88f9e492dff0578b72ec4a0dd5",
-      "results/grid_v3_results.json": "4b739e6dc9f250cf55ac0a129501bb1c09b4daeb668d8de750aa39ebfac18670",
-      "results/leaderboard_grid_4t.json": "da2159287ef33c69fe95585b1f3da8bb0221a1505982c98bec1673c9fefc42d0"
+      "scripts/bench_grid_v4.cpp": "87bea3fb68d72bde5c85e394b0db4210ee56d7e0f7346a955fa94bbdb5371e78",
+      "results/grid_v2_results.json": "0569eb5b5aeb2afe14e05b4905f14cba2c183283289199233a5fb0ac1861c355",
+      "results/grid_v3_results.json": "f088f08f5626444c3ac97aadfef9c123c3f880532083ac3669a8bb0257dbda54",
+      "results/grid_v4_results.json": "c59f763df9c28dad63c57924652b935299e0ef5c2b3294cb7d8da8468a3c29b2",
+      "results/leaderboard_grid_4t.json": "3ceddea4785eb714d0728a1a1967e576280122db29d3125891ba6a61fda73d84"
     },
     "summary": {
       "grids_verified": [
@@ -50,17 +59,25 @@
         "IEEE-118",
         "IEEE-300",
         "Synthetic-1000",
-        "Synthetic-5000"
+        "Synthetic-5000",
+        "Synthetic-10000"
       ],
-      "synthetic_5000_v2_rcm_ms": 661.07,
-      "synthetic_5000_speedup_vs_v1_x": 6.33,
-      "synthetic_5000_bw_reduction": "1233->26",
+      "synthetic_5000_v2_rcm_ms": 488.28,
+      "synthetic_10000_v2_rcm_ms": 1556.5,
+      "synthetic_10000_bw_reduction": "1989->26 (76.5x)",
+      "wls_cyber_defense_verified": {
+        "IEEE-30": "J 567.4->128.1, max|dV|=2.71e-03",
+        "IEEE-118": "J 1083.6->555.0, max|dV|=8.93e-04"
+      },
+      "ots_switching_savings_pct": {
+        "IEEE-14-OTS": 34.32,
+        "IEEE-30-OTS": 37.28
+      },
       "n11_cascade_verified": {
         "IEEE-30": "117/117",
         "IEEE-57": "117/117"
       },
       "scuc_24h_savings_pct": 12.78,
-      "scuc_24h_savings_usd": 24406.3,
       "scuc_24h_hours_verified": 24,
       "sc_ac_opf_verified": [
         "IEEE-14-SC",
@@ -73,5 +90,5 @@
       "microgrid_hours_verified": 24
     }
   },
-  "receipt_payload_sha256": "152b01151227203a9f834be95e8309c4a2b8abf4f9f30205a83807d790eb40ca"
+  "receipt_payload_sha256": "0335c5c2832ddd6d981d588d93f299f4b31dcc7c5d9b15777ea2be4d974accac"
 }
