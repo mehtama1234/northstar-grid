@@ -1,9 +1,12 @@
 # Compiled binaries & build artifacts
 bench_grid
 build/
+lib/*.so
 *.o
 *.out
 oracle/test_oracle
 scripts/bench_grid
 tests/test_v2_physics
+python/**/__pycache__/
+*.pyc
 /tmp/

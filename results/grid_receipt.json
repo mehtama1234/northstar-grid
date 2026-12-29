@@ -1,22 +1,24 @@
 {
   "payload": {
-    "engine": "NorthStar-Grid v4.0.0",
-    "contract": "No Self-Grading \u2014 Frozen External FP64 Kirchhoff v1 (< 1e-8 p.u.) + SCUC/N-1-1 v3 + WLS/Cyber/OTS v4 Oracles + ASan/UBSan",
-    "timestamp_utc": "2026-12-29T01:51:00Z",
+    "engine": "NorthStar-Grid v5.0.0",
+    "contract": "No Self-Grading \u2014 Frozen External FP64 Kirchhoff v1 (< 1e-8 p.u.) + SCUC/N-1-1 v3 + WLS/Cyber/OTS v4 + CPF/Stochastic-OPF v5 Oracles + C ABI + ASan/UBSan",
+    "timestamp_utc": "2026-12-29T15:43:32Z",
     "host": {
       "machine": "x86_64",
       "system": "Linux",
       "omp_threads": 4
     },
     "gates": {
-      "gate1_oracle_v1_v3_v4_sha256_lock": "PASS",
+      "gate1_oracle_v1_v3_v4_v5_sha256_lock": "PASS",
       "gate2_v1_oracle_asan_ubsan": "PASS",
       "gate3_v2_physics_asan_ubsan": "PASS",
       "gate4_v3_oracle_asan_ubsan": "PASS",
       "gate5_v4_oracle_asan_ubsan": "PASS",
-      "gate6_zero_warning_avx2_build": "PASS",
-      "gate7_4t_v2_v3_v4_benchmarks_and_oracles": "PASS",
-      "gate8_receipt_sha256_signature": "PASS"
+      "gate6_v5_oracle_asan_ubsan": "PASS",
+      "gate7_cabi_shared_lib_and_python_sdk_e2e": "PASS",
+      "gate8_zero_warning_avx2_build": "PASS",
+      "gate9_4t_v2_v3_v4_v5_benchmarks_and_oracles": "PASS",
+      "gate10_receipt_sha256_signature": "PASS"
     },
     "file_sha256": {
       "oracle/ac_powerflow_oracle.hpp": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
@@ -26,6 +28,8 @@
       "oracle/ORACLE_V3.sha256": "9ff0860c767fabaefc91a229e8021ef2e5e73c7480b6cb76a440f068330febec",
       "oracle/grid_v4_oracle.hpp": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
       "oracle/ORACLE_V4.sha256": "e7ca3eb382bfd20ff3438e33ccd55656978aea82fd3f175ebfc2be3015c52b06",
+      "oracle/grid_v5_oracle.hpp": "17228515e9b4ceb12a1148f991733c0b854391075bff7ecbecc4eeda01677f4e",
+      "oracle/ORACLE_V5.sha256": "d5f015b7e68b0e5cd593431f5bbd9c23e400a46c58753e89d6996b008fec81ac",
       "data/ieee_grids.hpp": "fc1204f79dc88aee7da56346617688026926999e04383763e7bd8f07696d3179",
       "data/grid_5000.hpp": "4325650c4b141af4291724edaa06707dcbb197eb8d86803dc835faf01001800c",
       "data/grid_10000.hpp": "ae9cc79cceb4498f064efa44142cdf02ca538ed4e218bcdf4038c38cb82109a8",
@@ -40,16 +44,25 @@
       "solvers/v6_scuc_renewables.hpp": "a9fc88c915a2d50d520a5be7e44423aa3b1ca7e533fcf57ded6109f0ef64cb3d",
       "solvers/v7_wls_state_estimation.hpp": "06df6902d0fe574b79eed4c86b1e84a3dbc4dea3a6424755647e857746b11f77",
       "solvers/v8_ots_switching.hpp": "3c5ff86483cfb0d963672723034b5f3f87cb9a35de9c00ca7d31d188f533026a",
+      "solvers/v9_continuation_pf.hpp": "a17d357ce86655ff40c14a753e07acb77bd152a4d75909f01be54707e2ef61c0",
+      "solvers/v10_stochastic_ac_opf.hpp": "bfbe026f555de3b21801d663a8a12851d61a31f1cda8ecec3850a27360d81d8a",
+      "cabi/northstar_grid_cabi.h": "6e6a88d33618297bed2b4eda0d8bbbfda21fb8a50679d4c6e19f8be0aa4ed7db",
+      "cabi/northstar_grid_cabi.cpp": "d2ed517a9a9e7ffdb0748277d108c3e3d4af116b10d08289a8f2f5302beb9559",
+      "python/northstar_grid/__init__.py": "892b6c0b670e4456d94b0aabe0269a34eefc7c31350f15c0bddb07413c5bf55d",
       "tests/test_v2_physics.cpp": "5c259bc2229cd569b8973803cb04883e88efde38ad4ff0758b3454ada19f1def",
       "tests/test_v3_oracle.cpp": "65b730ceaf4b3eb7ecb5e73f347334f453b2d58f5151c3a4bdfb7e6c377572b9",
       "tests/test_v4_oracle.cpp": "ee5967d4199608702c13d048df854ceab63e4ece50b44f2ff3eb5a64348be9fe",
+      "tests/test_v5_oracle.cpp": "b62dd328e01833f63f390268cddae6061ed9ecb3dcf8aa02919798929d61304e",
+      "tests/test_cabi_v5.py": "72b5d68eb518ea9e76502253f6515619f7d242b5d741a03170d7c10debff637b",
       "scripts/bench_grid.cpp": "0a708a8a68c1c5260437c1c3c8870b926b39851edd7de0fdb612ba51830c237f",
       "scripts/bench_grid_v3.cpp": "7bd5ff0bcab4891635e49f8eb8e4da24d465711c6a8facb0314a4473c91122a6",
       "scripts/bench_grid_v4.cpp": "87bea3fb68d72bde5c85e394b0db4210ee56d7e0f7346a955fa94bbdb5371e78",
-      "results/grid_v2_results.json": "0569eb5b5aeb2afe14e05b4905f14cba2c183283289199233a5fb0ac1861c355",
-      "results/grid_v3_results.json": "f088f08f5626444c3ac97aadfef9c123c3f880532083ac3669a8bb0257dbda54",
-      "results/grid_v4_results.json": "c59f763df9c28dad63c57924652b935299e0ef5c2b3294cb7d8da8468a3c29b2",
-      "results/leaderboard_grid_4t.json": "3ceddea4785eb714d0728a1a1967e576280122db29d3125891ba6a61fda73d84"
+      "scripts/bench_grid_v5.cpp": "d1fc0867513c14be742925c43eccbe72dc55cadb0aee3625333da3adb5c8e6e6",
+      "results/grid_v2_results.json": "34ff3775baf51eaa37013ef392b06400b9cb4ef6f8d37ef69ca54359eab8348b",
+      "results/grid_v3_results.json": "e72c99de1a5278d04bc1c37336cb6db73e5eb02b9bfeda692e83acb78b6766b9",
+      "results/grid_v4_results.json": "432ec41d7bb6fa8e0231763e2b8e694c88ca8c710478609f45c26ee21d340cd6",
+      "results/grid_v5_results.json": "30858fc13d63b45fd36690ffe13632b2ac0e0e6fa04bfbd0acc011d11765aa44",
+      "results/leaderboard_grid_4t.json": "b73e39de06d2362ea12d15c38741708e26b044fe7f5a438ffd687a5f54e39147"
     },
     "summary": {
       "grids_verified": [
@@ -62,8 +75,15 @@
         "Synthetic-5000",
         "Synthetic-10000"
       ],
-      "synthetic_5000_v2_rcm_ms": 488.28,
-      "synthetic_10000_v2_rcm_ms": 1556.5,
+      "cpf_voltage_margins": {
+        "IEEE-14": "lambda_max=4.5442, +917.9 MW, Vmin=0.5417",
+        "IEEE-30": "lambda_max=3.0136, +490.1 MW, Vmin=0.5176",
+        "IEEE-57": "lambda_max=10.7380, +6038.8 MW, Vmin=0.5242"
+      },
+      "stochastic_ac_opf_s5": "E[Cost] $5973.15->$5924.47 (-0.82%), CVaR95 $7247.25->$6815.25 (-5.96%), 6/6 PASS",
+      "cabi_python_sdk": "libnorthstar_grid.so ABI v5 (6 exported symbols, 100% E2E PASS)",
+      "synthetic_5000_v2_rcm_ms": 448.6,
+      "synthetic_10000_v2_rcm_ms": 1489.79,
       "synthetic_10000_bw_reduction": "1989->26 (76.5x)",
       "wls_cyber_defense_verified": {
         "IEEE-30": "J 567.4->128.1, max|dV|=2.71e-03",
@@ -90,5 +110,5 @@
       "microgrid_hours_verified": 24
     }
   },
-  "receipt_payload_sha256": "0335c5c2832ddd6d981d588d93f299f4b31dcc7c5d9b15777ea2be4d974accac"
+  "receipt_payload_sha256": "1669cd0482c3ef909143cbeeb0a3f8240e213feca339fe76aa212437fe9573ce"
 }

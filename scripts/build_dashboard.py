@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-NorthStar-Grid v4.0.0 — Zero-CDN Interactive Dashboard Generator
+NorthStar-Grid v5.0.0 — Zero-CDN Interactive Dashboard Generator
 Populates site/index.html directly from verified silicon results:
   - results/grid_v2_results.json
   - results/grid_v3_results.json
   - results/grid_v4_results.json
+  - results/grid_v5_results.json
   - results/grid_receipt.json
 """
 
@@ -15,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 v2 = json.loads((ROOT / "results/grid_v2_results.json").read_text())
 v3 = json.loads((ROOT / "results/grid_v3_results.json").read_text())
 v4 = json.loads((ROOT / "results/grid_v4_results.json").read_text())
+v5 = json.loads((ROOT / "results/grid_v5_results.json").read_text())
 receipt = json.loads((ROOT / "results/grid_receipt.json").read_text())
 
 payload = receipt["payload"]
@@ -74,15 +76,18 @@ scaling.append({
 })
 
 embedded = {
-    "engine": "NorthStar-Grid v4.0.0",
-    "measured_on_silicon": v4["measured_on_silicon"],
-    "gpu_measured": v4["gpu_measured"],
-    "omp_threads": v4["omp_threads"],
+    "engine": "NorthStar-Grid v5.0.0",
+    "measured_on_silicon": v5["measured_on_silicon"],
+    "gpu_measured": v5["gpu_measured"],
+    "omp_threads": v5["omp_threads"],
     "oracle_v1_sha256": digests["oracle/ac_powerflow_oracle.hpp"],
     "oracle_v3_sha256": digests["oracle/grid_v3_oracle.hpp"],
     "oracle_v4_sha256": digests["oracle/grid_v4_oracle.hpp"],
+    "oracle_v5_sha256": digests["oracle/grid_v5_oracle.hpp"],
     "receipt_sha256": receipt["receipt_payload_sha256"],
     "timestamp_utc": payload["timestamp_utc"],
+    "cpf_voltage_stability": v5["cpf_voltage_stability"],
+    "stochastic_ac_opf": v5["stochastic_ac_opf"],
     "power_flow_scaling": scaling,
     "continental_10000": c10k,
     "wls_state_estimation": v4["wls_state_estimation"],
@@ -101,7 +106,7 @@ html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NorthStar-Grid v4.0.0 — 10,000-Bus Continental Grid, WLS Cyber-Defense &amp; OTS Dashboard</title>
+<title>NorthStar-Grid v5.0.0 — CPF Voltage-Stability, Stochastic AC-OPF, C ABI &amp; 10,000-Bus Grid Dashboard</title>
 <style>
   :root {{
     --bg: #0b101b;
@@ -194,8 +199,8 @@ html = f"""<!DOCTYPE html>
 <div class="wrap">
   <header>
     <div>
-      <h1>NorthStar-Grid v4.0.0</h1>
-      <div class="sub">10,000-Bus Continental AC Power Flow, AC WLS State Estimation &amp; Cyber-Attack Defense, Optimal Transmission Switching (OTS), N-1-1 Cascade &amp; 24h SCUC (Zero-CDN)</div>
+      <h1>NorthStar-Grid v5.0.0</h1>
+      <div class="sub">Continuation Power Flow (CPF) P-V Nose Curve, Stochastic Multi-Scenario AC-OPF (CVaR<sub>95</sub>), Unified C ABI + Python SDK, 10,000-Bus RCM, WLS Cyber-Defense, OTS, N-1-1 &amp; 24h SCUC (Zero-CDN)</div>
     </div>
     <div class="badges" id="header-badges"></div>
   </header>
@@ -203,15 +208,55 @@ html = f"""<!DOCTYPE html>
   <section class="kpis" id="kpi-strip"></section>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="scaling">1. Continental Scaling (14–10,000 Bus)</button>
-    <button class="tab" data-tab="wls">2. WLS State Est &amp; Cyber-Defense</button>
-    <button class="tab" data-tab="ots">3. OTS Transmission Switching</button>
-    <button class="tab" data-tab="n11">4. N-1-1 Cascade Resilience</button>
-    <button class="tab" data-tab="scuc">5. 24h SCUC + Renewables + BESS</button>
-    <button class="tab" data-tab="v2suite">6. SC-AC-OPF, RK4 &amp; Microgrid</button>
+    <button class="tab active" data-tab="v5">1. CPF P-V Nose &amp; Stochastic OPF (v5)</button>
+    <button class="tab" data-tab="scaling">2. Continental Scaling (14–10,000 Bus)</button>
+    <button class="tab" data-tab="wls">3. WLS State Est &amp; Cyber-Defense</button>
+    <button class="tab" data-tab="ots">4. OTS Transmission Switching</button>
+    <button class="tab" data-tab="n11">5. N-1-1 Cascade Resilience</button>
+    <button class="tab" data-tab="scuc">6. 24h SCUC + Renewables + BESS</button>
+    <button class="tab" data-tab="v2suite">7. SC-AC-OPF, RK4 &amp; Microgrid</button>
   </nav>
 
-  <section id="tab-scaling">
+  <section id="tab-v5">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Continuation Power Flow (CPF) P-V Nose Curve (v9)</h2>
+        <p class="desc">Predictor-Corrector CPF tracing exact upper-branch P-V curve to saddle-node bifurcation (&lambda;<sub>max</sub>). Every point verified &lt; 1e-10 p.u. &amp; &lambda;<sub>max</sub>+&delta; verified non-convergent by frozen v5 oracle.</p>
+        <div class="controls">
+          <span style="color:var(--muted);font-size:0.82rem;">Grid:</span>
+          <button class="btn active" id="cpf-grid-0">IEEE-14</button>
+          <button class="btn" id="cpf-grid-1">IEEE-30</button>
+          <button class="btn" id="cpf-grid-2">IEEE-57</button>
+        </div>
+        <div id="cpf-summary" style="font-family:var(--mono);font-size:0.82rem;margin-bottom:8px;color:#7dd3fc;"></div>
+        <div id="chart-cpf-pv"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#38bdf8"></span>Weakest Bus Voltage V(P)</span>
+          <span class="leg-item"><span class="swatch" style="background:#ef4444"></span>Saddle-Node Collapse (&lambda;<sub>max</sub>)</span>
+          <span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>0.95 p.u. Normal Limit</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Two-Stage Stochastic Multi-Scenario AC-OPF (S=5, IEEE-30, v10)</h2>
+        <p class="desc">Deterministic base-only dispatch vs Stochastic Two-Stage AC-OPF with recourse ramp limits |P<sub>g</sub><sup>(s)</sup> - P<sub>g</sub><sup>(0)</sup>| &le; R<sub>max</sub>. 6/6 base+scenarios PASS frozen v1 + v5 oracles (0 violations).</p>
+        <div id="chart-stoch-opf"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>Deterministic Base-Only ($/hr)</span>
+          <span class="leg-item"><span class="swatch" style="background:#22c55e"></span>Stochastic Two-Stage AC-OPF ($/hr)</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>CPF Voltage Collapse Margin &amp; Frozen v5 Oracle Audit (IEEE-14 / 30 / 57)</h2>
+      <div style="overflow-x:auto"><table id="tbl-cpf"></table></div>
+    </div>
+    <div class="card">
+      <h2>Stochastic Multi-Scenario AC-OPF (S=5 Wind/Solar/AI-DC) Scenario Matrix &amp; CVaR<sub>95</sub></h2>
+      <div style="overflow-x:auto"><table id="tbl-stoch"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-scaling" class="hidden">
     <div class="grid-2">
       <div class="card">
         <h2>AC Power Flow Runtime Scaling (Log Scale, µs)</h2>
@@ -348,10 +393,11 @@ const DATA = {data_json};
 
 // Header badges
 document.getElementById("header-badges").innerHTML = `
-  <span class="badge ok">8/8 GATES PASS (ASan+UBSan)</span>
+  <span class="badge ok">10/10 GATES PASS (ASan+UBSan+C-ABI)</span>
   <span class="badge ok">v1: ${{DATA.oracle_v1_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v3: ${{DATA.oracle_v3_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v4: ${{DATA.oracle_v4_sha256.slice(0,8)}}…</span>
+  <span class="badge ok">v5: ${{DATA.oracle_v5_sha256.slice(0,8)}}…</span>
   <span class="badge info">SILICON 4T · GPU=false</span>
 `;
 
@@ -360,10 +406,20 @@ const c10k = DATA.continental_10000;
 const wls = DATA.wls_state_estimation;
 const ots = DATA.ots_switching;
 const scuc = DATA.scuc_24h;
-const n11_ok = DATA.n11_cascade.reduce((a, b) => a + b.oracle_verified_count, 0);
-const n11_surv = DATA.n11_cascade.reduce((a, b) => a + b.survived_count, 0);
+const cpf30 = DATA.cpf_voltage_stability[1];
+const st = DATA.stochastic_ac_opf;
 
 document.getElementById("kpi-strip").innerHTML = `
+  <div class="kpi">
+    <div class="kpi-label">CPF Nose Margin (IEEE-30)</div>
+    <div class="kpi-val" style="color:var(--accent)">&lambda;=${{cpf30.lambda_max.toFixed(3)}}</div>
+    <div class="kpi-sub">+${{cpf30.margin_mw.toFixed(1)}} MW margin · V<sub>min</sub>=${{cpf30.weakest_v_pu.toFixed(3)}} · v5 PASS</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Stochastic OPF CVaR<sub>95</sub></div>
+    <div class="kpi-val" style="color:var(--green)">-${{st.cvar_95_savings_pct.toFixed(2)}}%</div>
+    <div class="kpi-sub">E[Cost] -${{st.expected_cost_savings_pct.toFixed(2)}}% · 6/6 scenarios PASS · 0 viols</div>
+  </div>
   <div class="kpi">
     <div class="kpi-label">10,000-Bus RCM Solve</div>
     <div class="kpi-val" style="color:var(--accent)">${{(c10k.v2_rcm_sparse_ms/1000).toFixed(2)}} s</div>
@@ -372,7 +428,7 @@ document.getElementById("kpi-strip").innerHTML = `
   <div class="kpi">
     <div class="kpi-label">WLS Cyber-Defense</div>
     <div class="kpi-val" style="color:var(--green)">100% Exact</div>
-    <div class="kpi-sub">IEEE-30 &amp; IEEE-118 · +25&sigma; localized · max|dV| &lt; 3e-3</div>
+    <div class="kpi-sub">IEEE-30 &amp; IEEE-118 · +25&sigma; localized · C ABI v5 PASS</div>
   </div>
   <div class="kpi">
     <div class="kpi-label">OTS Cost Savings</div>
@@ -384,15 +440,10 @@ document.getElementById("kpi-strip").innerHTML = `
     <div class="kpi-val" style="color:var(--purple)">-${{scuc.daily_savings_pct.toFixed(2)}}%</div>
     <div class="kpi-sub">-$${{scuc.daily_savings_usd.toFixed(0)}}/day · ${{scuc.opt_hours_verified}}/24h v1+v3 PASS</div>
   </div>
-  <div class="kpi">
-    <div class="kpi-label">N-1-1 Cascade Oracle</div>
-    <div class="kpi-val" style="color:var(--green)">${{n11_ok}} / ${{n11_surv}}</div>
-    <div class="kpi-sub">100% surviving pairs verified (IEEE-30 &amp; IEEE-57)</div>
-  </div>
 `;
 
 // Tabs
-const tabIds = ["scaling", "wls", "ots", "n11", "scuc", "v2suite"];
+const tabIds = ["v5", "scaling", "wls", "ots", "n11", "scuc", "v2suite"];
 document.querySelectorAll(".tab").forEach(btn => {{
   btn.addEventListener("click", () => {{
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -807,11 +858,162 @@ document.getElementById("tbl-microgrid").innerHTML = `
   </tbody>
 `;
 
+// 0. v5.0.0 CPF P-V Nose Curve SVG & Stochastic Multi-Scenario AC-OPF
+let cpfIdx = 0;
+function renderCPF() {{
+  const item = DATA.cpf_voltage_stability[cpfIdx];
+  const pts = item.pv_curve;
+  document.getElementById("cpf-summary").textContent =
+    `${{item.grid}} (${{item.buses}}B/${{item.branches}}E) | λ_max = ${{item.lambda_max.toFixed(4)}} | ` +
+    `Base ${{item.base_load_mw.toFixed(1)}} MW -> Max ${{item.max_load_mw.toFixed(1)}} MW (+${{item.margin_mw.toFixed(1)}} MW) | ` +
+    `Weakest Bus ${{item.weakest_bus}} (V = ${{item.weakest_v_pu.toFixed(4)}} p.u.)`;
+
+  const W = 560, H = 260, padL = 56, padR = 26, padT = 18, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const minP = pts[0].load_mw * 0.95;
+  const maxP = item.max_load_mw * 1.06;
+  const minV = 0.45, maxV = 1.06;
+  const xOf = p => padL + ((p - minP) / (maxP - minP)) * plotW;
+  const yOf = v => padT + plotH * (1 - (v - minV) / (maxV - minV));
+
+  let svg = `<svg viewBox="0 0 ${{W}} ${{H}}">`;
+  for (let v = 0.5; v <= 1.051; v += 0.1) {{
+    const y = yOf(v);
+    svg += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W-padR}}" y2="${{y.toFixed(1)}}" stroke="#25324d" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${{padL-6}}" y="${{(y+4).toFixed(1)}}" fill="#8ea0bd" font-size="10" font-family="monospace" text-anchor="end">${{v.toFixed(2)}}</text>`;
+  }}
+  // 0.95 p.u. normal limit line
+  const y95 = yOf(0.95);
+  svg += `<line x1="${{padL}}" y1="${{y95.toFixed(1)}}" x2="${{W-padR}}" y2="${{y95.toFixed(1)}}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5,3"/>`;
+  svg += `<text x="${{padL+6}}" y="${{(y95-5).toFixed(1)}}" fill="#f59e0b" font-size="10" font-family="monospace">0.95 p.u. Normal Floor</text>`;
+
+  // P-V curve polyline
+  const poly = pts.map(p => `${{xOf(p.load_mw).toFixed(1)}},${{yOf(p.weakest_v_pu).toFixed(1)}}`).join(" ");
+  svg += `<polyline fill="none" stroke="#38bdf8" stroke-width="2.6" points="${{poly}}"/>`;
+
+  // Points & saddle-node collapse marker
+  pts.forEach((p, idx) => {{
+    const cx = xOf(p.load_mw), cy = yOf(p.weakest_v_pu);
+    const isNose = (idx === pts.length - 1);
+    svg += `<circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="${{isNose ? 5.5 : 2.6}}" fill="${{isNose ? '#ef4444' : '#38bdf8'}}"/>`;
+    if (isNose) {{
+      svg += `<line x1="${{cx.toFixed(1)}}" y1="${{padT}}" x2="${{cx.toFixed(1)}}" y2="${{H-padB}}" stroke="#ef4444" stroke-dasharray="4,3"/>`;
+      svg += `<text x="${{(cx-8).toFixed(1)}}" y="${{(cy-10).toFixed(1)}}" fill="#fca5a5" font-size="10" font-family="monospace" text-anchor="end">NOSE λ=${{item.lambda_max.toFixed(3)}}</text>`;
+    }}
+  }});
+
+  // X-axis ticks (MW)
+  for (let k = 0; k <= 4; ++k) {{
+    const pv = minP + (maxP - minP) * (k / 4);
+    const x = xOf(pv);
+    svg += `<text x="${{x.toFixed(1)}}" y="${{H-12}}" fill="#8ea0bd" font-size="10" font-family="monospace" text-anchor="middle">${{pv.toFixed(0)}} MW</text>`;
+  }}
+  svg += `</svg>`;
+  document.getElementById("chart-cpf-pv").innerHTML = svg;
+}}
+[0, 1, 2].forEach(idx => {{
+  document.getElementById("cpf-grid-" + idx).onclick = () => {{
+    cpfIdx = idx;
+    [0, 1, 2].forEach(j => document.getElementById("cpf-grid-" + j).classList.toggle("active", j === idx));
+    renderCPF();
+  }};
+}});
+renderCPF();
+
+document.getElementById("tbl-cpf").innerHTML = `
+  <thead><tr>
+    <th>Grid</th><th>Buses / Branches</th><th>Points</th><th>&lambda;<sub>max</sub></th>
+    <th>Base Load</th><th>Max Load</th><th>MW Margin</th><th>Weakest Bus (V<sub>min</sub>)</th>
+    <th>Worst Mis</th><th>Beyond-Nose</th><th>Runtime</th><th>Frozen v5 Oracle</th>
+  </tr></thead>
+  <tbody>${{DATA.cpf_voltage_stability.map(c => `<tr>
+    <td><strong>${{c.grid}}</strong></td>
+    <td>${{c.buses}} / ${{c.branches}}</td>
+    <td>${{c.num_points}}</td>
+    <td><strong>${{c.lambda_max.toFixed(4)}}</strong></td>
+    <td>${{c.base_load_mw.toFixed(2)}} MW</td>
+    <td>${{c.max_load_mw.toFixed(2)}} MW</td>
+    <td class="pass">+${{c.margin_mw.toFixed(2)}} MW</td>
+    <td>Bus ${{c.weakest_bus}} (${{c.weakest_v_pu.toFixed(4)}} p.u.)</td>
+    <td class="pass">${{c.max_mismatch_pu.toExponential(2)}}</td>
+    <td class="pass">${{c.beyond_collapse_ok ? 'SINGULAR' : 'FAIL'}}</td>
+    <td>${{c.runtime_ms.toFixed(2)}} ms</td>
+    <td class="pass">${{c.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+  </tr>`).join("")}}</tbody>
+`;
+
+(function() {{
+  const s = DATA.stochastic_ac_opf;
+  const W = 560, H = 260, padL = 128, padR = 68, padT = 20, padB = 26;
+  const plotW = W - padL - padR;
+  const maxC = Math.max(s.det_cvar_95, s.stoch_cvar_95) * 1.08;
+  const items = [
+    {{ label: "Expected E[Cost]", det: s.det_expected_cost, st: s.stoch_expected_cost, pct: s.expected_cost_savings_pct }},
+    {{ label: "Tail Risk CVaR_95", det: s.det_cvar_95, st: s.stoch_cvar_95, pct: s.cvar_95_savings_pct }},
+    {{ label: "Compound Peak (S4)", det: s.scenarios[4].det_cost_per_hr, st: s.scenarios[4].stoch_cost_per_hr, pct: 100*(s.scenarios[4].det_cost_per_hr - s.scenarios[4].stoch_cost_per_hr)/s.scenarios[4].det_cost_per_hr }},
+  ];
+  let svg = `<svg viewBox="0 0 ${{W}} ${{H}}">`;
+  items.forEach((it, i) => {{
+    const y = padT + i * 74;
+    const wDet = plotW * (it.det / maxC);
+    const wSt = plotW * (it.st / maxC);
+    svg += `<text x="${{padL-8}}" y="${{y+22}}" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="end">${{it.label}}</text>`;
+    svg += `<rect x="${{padL}}" y="${{y+4}}" width="${{wDet.toFixed(1)}}" height="16" rx="3" fill="#f59e0b"/>`;
+    svg += `<text x="${{(padL+wDet+6).toFixed(1)}}" y="${{y+16}}" fill="#fde68a" font-size="10" font-family="monospace">$${{it.det.toFixed(0)}}/hr</text>`;
+    svg += `<rect x="${{padL}}" y="${{y+25}}" width="${{wSt.toFixed(1)}}" height="16" rx="3" fill="#22c55e"/>`;
+    svg += `<text x="${{(padL+wSt+6).toFixed(1)}}" y="${{y+37}}" fill="#86efac" font-size="10" font-family="monospace">$${{it.st.toFixed(0)}} (-${{it.pct.toFixed(2)}}%)</text>`;
+  }});
+  svg += `</svg>`;
+  document.getElementById("chart-stoch-opf").innerHTML = svg;
+
+  document.getElementById("tbl-stoch").innerHTML = `
+    <thead><tr>
+      <th>Scenario</th><th>Prob</th><th>Load (MW)</th><th>Det Cost ($/hr)</th>
+      <th>Stoch Cost ($/hr)</th><th>Delta ($/hr)</th><th>Max Line Load</th><th>Min V (p.u.)</th><th>Frozen v1+v5</th>
+    </tr></thead>
+    <tbody>
+      ${{s.scenarios.map(sc => {{
+        const d = sc.stoch_cost_per_hr - sc.det_cost_per_hr;
+        return `<tr>
+          <td><strong>${{sc.name}}</strong></td>
+          <td>${{(sc.probability*100).toFixed(0)}}%</td>
+          <td>${{sc.load_mw.toFixed(2)}}</td>
+          <td>$${{sc.det_cost_per_hr.toFixed(2)}}</td>
+          <td><strong>$${{sc.stoch_cost_per_hr.toFixed(2)}}</strong></td>
+          <td class="${{d <= 0 ? 'pass' : 'warn'}}">${{d >= 0 ? '+' : ''}}$${{d.toFixed(2)}}</td>
+          <td>${{sc.stoch_max_loading_pct.toFixed(2)}}%</td>
+          <td>${{sc.stoch_min_v_pu.toFixed(4)}}</td>
+          <td class="pass">${{sc.stoch_oracle_ok ? 'PASS' : 'FAIL'}}</td>
+        </tr>`;
+      }}).join("")}}
+      <tr style="background:var(--panel-alt)">
+        <td><strong>Expected E[Cost]</strong></td><td>100%</td><td>—</td>
+        <td>$${{s.det_expected_cost.toFixed(2)}}</td>
+        <td><strong>$${{s.stoch_expected_cost.toFixed(2)}}</strong></td>
+        <td class="pass">-$${{s.expected_cost_savings_usd.toFixed(2)}} (-${{s.expected_cost_savings_pct.toFixed(2)}}%)</td>
+        <td>Ramp &le; ${{s.stoch_max_ramp_used_mw.toFixed(1)}} MW</td>
+        <td>Viols: 0/0/0</td>
+        <td class="pass">6/6 PASS</td>
+      </tr>
+      <tr style="background:var(--panel-alt)">
+        <td><strong>Tail Risk CVaR<sub>95</sub></strong></td><td>5% tail</td><td>—</td>
+        <td>$${{s.det_cvar_95.toFixed(2)}}</td>
+        <td><strong>$${{s.stoch_cvar_95.toFixed(2)}}</strong></td>
+        <td class="pass">-$${{s.cvar_95_savings_usd.toFixed(2)}} (-${{s.cvar_95_savings_pct.toFixed(2)}}%)</td>
+        <td>Mis ${{s.stoch_worst_mismatch_pu.toExponential(1)}}</td>
+        <td>${{s.runtime_ms.toFixed(1)}} ms</td>
+        <td class="pass">${{s.stoch_oracle_ok ? 'ORACLE PASS' : 'FAIL'}}</td>
+      </tr>
+    </tbody>
+  `;
+}})();
+
 document.getElementById("footer-receipt").innerHTML =
   `Engine: ${{DATA.engine}} | Timestamp: ${{DATA.timestamp_utc}} | measured_on_silicon=${{DATA.measured_on_silicon}} | gpu_measured=${{DATA.gpu_measured}}<br>` +
   `Frozen v1 Oracle SHA-256: ${{DATA.oracle_v1_sha256}}<br>` +
   `Frozen v3 Oracle SHA-256: ${{DATA.oracle_v3_sha256}}<br>` +
   `Frozen v4 Oracle SHA-256: ${{DATA.oracle_v4_sha256}}<br>` +
+  `Frozen v5 Oracle SHA-256: ${{DATA.oracle_v5_sha256}}<br>` +
   `Signed Receipt SHA-256:   ${{DATA.receipt_sha256}}`;
 </script>
 </body>
@@ -820,4 +1022,5 @@ document.getElementById("footer-receipt").innerHTML =
 
 out_path = ROOT / "site/index.html"
 out_path.write_text(html)
-print(f"[PASS] Generated Zero-CDN v4.0.0 dashboard: {out_path} ({len(html)} bytes)")
+print(f"[PASS] Generated Zero-CDN v5.0.0 dashboard: {out_path} ({len(html)} bytes)")
+
