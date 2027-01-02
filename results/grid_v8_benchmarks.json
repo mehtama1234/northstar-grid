@@ -23,7 +23,7 @@
     "min_soc_mwh": 20,
     "max_soc_mwh": 180,
     "end_soc_mwh": 100,
-    "runtime_ms": 29.210497,
+    "runtime_ms": 45.5685,
     "hourly_dispatch": [
       {"hour": 0, "load_mw": 86, "solar_avail_mw": 0, "solar_used_mw": 0, "gas_mw": 11, "grid_mw": 75, "bess_chg_mw": 0, "bess_dis_mw": 0, "soc_mwh": 100, "tou_usd_mwh": 45},
       {"hour": 1, "load_mw": 85, "solar_avail_mw": 0, "solar_used_mw": 0, "gas_mw": 17.8947368421, "grid_mw": 75, "bess_chg_mw": 7.89473684211, "bess_dis_mw": 0, "soc_mwh": 107.5, "tou_usd_mwh": 45},
@@ -53,9 +53,9 @@
     "scenario_sweep": {
       "num_scenarios": 64,
       "scenarios_oracle_passed": 64,
-      "serial_ms": 1983.331489,
-      "omp_ms": 672.341715,
-      "speedup_x": 2.94988611409,
+      "serial_ms": 2073.657415,
+      "omp_ms": 680.242682,
+      "speedup_x": 3.04840826645,
       "max_cost_diff_usd": 0,
       "min_savings_pct": 31.8054627359,
       "max_savings_pct": 49.1009553603,
@@ -79,7 +79,7 @@
       "f_final_hz": 58.7418766606,
       "analytic_f_ss_hz": 58.7142857143,
       "max_f_err_hz": 2.13162820728e-14,
-      "runtime_ms": 0.631884,
+      "runtime_ms": 0.719729,
       "oracle_ok": true
     },
     "gfm": {
@@ -92,7 +92,7 @@
       "f_final_hz": 59.7185043243,
       "analytic_f_ss_hz": 59.71875,
       "max_f_err_hz": 6.62936372464e-12,
-      "runtime_ms": 1.608665,
+      "runtime_ms": 1.502588,
       "oracle_ok": true
     },
     "trajectories": [
@@ -201,9 +201,9 @@
     "stability_map_sweep": {
       "num_points": 64,
       "grid_code_pass_count": 35,
-      "serial_ms": 91.26328225,
-      "omp_ms": 39.066496,
-      "speedup_x": 2.33610104807,
+      "serial_ms": 93.100116,
+      "omp_ms": 38.708079,
+      "speedup_x": 2.40518564613,
       "max_nadir_diff_hz": 0,
       "points": [
         {"H_vsm_s": 1, "D_vsm": 10, "f_nadir_hz": 59.3007960257, "max_abs_rocof_hz_s": 2.04545454545, "grid_code_pass": false},

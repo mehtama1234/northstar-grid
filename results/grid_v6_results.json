@@ -32,7 +32,7 @@
     "total_ac_loss_mw": 5.855731,
     "wind_delivered_mw": 150.000000,
     "ai_dc_delivered_mw": 100.000000,
-    "runtime_ms": 0.377041,
+    "runtime_ms": 0.325441,
     "terminals": [
       {
         "id": 0,
@@ -120,7 +120,7 @@
       "after_max_mismatch_pu": 3.875239e-14,
       "before_oracle_ok": true,
       "after_oracle_ok": true,
-      "runtime_ms": 7.917684
+      "runtime_ms": 8.404612
     },
     {
       "feeder": "IEEE-123-Unbalanced-EV-AI",
@@ -145,7 +145,7 @@
       "after_max_mismatch_pu": 1.028926e-13,
       "before_oracle_ok": true,
       "after_oracle_ok": true,
-      "runtime_ms": 96.669524
+      "runtime_ms": 90.991281
     }
   ]
 }

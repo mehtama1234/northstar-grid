@@ -1,6 +1,6 @@
-# NorthStar-Grid v9.0.0
+# NorthStar-Grid v10.0.0
 
-**Hardware-Verified IEEE Std 519 Multi-Harmonic Power-Quality & Shunt Filter Optimizer (`v17`, IEEE-30 + 100 MW AI Data-Center 6-pulse/12-pulse rectifiers, $h \in \{5, 7, 11, 13\}$, `THD_V` `8.452% → 0.725%`, `21 → 0` violations, `||Y_h V_h - I_h||_inf = 1.55e-17`, 64-Scenario OpenMP Sweep), Cold-Load Black-Start Grid Restoration Sequencer (`v18`, IEEE-14 `6/6` steps & IEEE-30 `8/8` steps from `0 MW` blackout to `100%` critical & total load, `< 1e-13 p.u.` AC Kirchhoff residual, `[0.90, 1.10]` p.u. voltage, `<= 100%` thermal, `0` trips, 32-Scenario OpenMP Sweep), Backwards-Compatible C ABI v9 (`libnorthstar_grid.so`, 14 Symbols) + Zero-Dep Python `ctypes` SDK, AI Data-Center Microgrid & BESS (`v15`), GFM-VSM Stability (`v16`), Wide-Area Modal/PSS (`v13`), IEEE Std 738 DLR AC-OPF (`v14`), Hybrid AC / 4-Terminal ±500 kV VSC-HVDC (`v11`), Three-Phase Unbalanced Distribution BFS & Rebalancing (`v12`), Predictor-Corrector CPF (`v9`), Two-Stage Stochastic AC-OPF (`CVaR_95`, `v10`), 10,000-Bus Continental AC Power Flow (RCM Sparse LU), AC WLS Cyber-Defense (`v7`), OTS (`v8`), N-1-1 Cascade (`v5`), 24h AC-SCUC + BESS (`v6`), SC-AC-OPF & RK4 Transient Stability** (C++20, AVX2+FMA, 4-Core OpenMP) built under the **No Self-Grading Contract**.
+**Hardware-Verified Exact AC-OPF Locational Marginal Pricing (LMP) & FTR Revenue Adequacy Engine (`v19`, IEEE-14 & IEEE-30 congested corridors, $\text{LMP}_i = \lambda_{\text{energy}} + \lambda_{\text{cong},i} + \lambda_{\text{loss},i}$, KKT stationarity `< 2e-13 $/MWh`, AC Kirchhoff `< 1e-14 p.u.`, positive FTR merchandising surplus `$109.76–$129.20/hr`, 64-Level OpenMP Sweep), IEC 60909 Symmetrical-Component 3-Phase Short-Circuit Fault & Breaker-Duty Analyzer (`v20`, IEEE-14 `56/56` & IEEE-30 `120/120` faults across `3PH/SLG/LL/DLG`, `||Y*Z - I||_inf <= 4.00e-15`, exact bolted-fault zero-voltage boundary `0.00e+00`, 64-Topology `7,680`-Fault OpenMP Sweep), Backwards-Compatible C ABI v10 (`libnorthstar_grid.so`, 16 Symbols) + Zero-Dep Python `ctypes` SDK, IEEE Std 519 Harmonics (`v17`), Cold-Load Black-Start (`v18`), AI-DC Microgrid+BESS (`v15`), GFM-VSM Stability (`v16`), Wide-Area Modal/PSS (`v13`), IEEE Std 738 DLR AC-OPF (`v14`), Hybrid AC / 4-Terminal ±500 kV VSC-HVDC (`v11`), Three-Phase Unbalanced Distribution BFS & Rebalancing (`v12`), CPF (`v9`), Two-Stage Stochastic AC-OPF (`v10`), 10,000-Bus Continental AC Power Flow (RCM Sparse LU), AC WLS Cyber-Defense (`v7`), OTS (`v8`), N-1-1 Cascade (`v5`), 24h AC-SCUC + BESS (`v6`), SC-AC-OPF & RK4 Transient Stability** (C++20, AVX2+FMA, 4-Core OpenMP) built under the **No Self-Grading Contract**.
 
 ---
 
@@ -9,52 +9,51 @@
 | Path | Role |
 |---|---|
 | `oracle/ac_powerflow_oracle.hpp` | **Frozen v1 External FP64 Physics Oracle** (`oracle/ORACLE.sha256`: `73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3`, bit-exact since v1.0.0). |
-| `oracle/grid_v3_oracle.hpp` | **Frozen v3 External SCUC & N-1-1 Cascade Oracle** (`oracle/ORACLE_V3.sha256`: `3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16`). |
-| `oracle/grid_v4_oracle.hpp` | **Frozen v4 External WLS State-Estimation, Cyber-Attack & OTS Oracle** (`oracle/ORACLE_V4.sha256`: `3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240`). |
-| `oracle/grid_v5_oracle.hpp` | **Frozen v5 External CPF Voltage-Stability & Stochastic AC-OPF Oracle** (`oracle/ORACLE_V5.sha256`: `17228515e9b4ceb12a1148f991733c0b854391075bff7ecbecc4eeda01677f4e`). |
-| `oracle/grid_v6_oracle.hpp` | **Frozen v6 External Hybrid VSC-HVDC & 3-Phase Distribution Oracle** (`oracle/ORACLE_V6.sha256`: `def980f62a77d24c2a4d779d542db8ed2b3a30b4f69d5dfe9524b4359422ec08`). |
-| `oracle/grid_v7_oracle.hpp` | **Frozen v7 External Small-Signal Modal/PSS & IEEE 738 DLR AC-OPF Oracle** (`oracle/ORACLE_V7.sha256`: `1a8fd8773a050a181470d7563d0a6fdbce17ad227ea8517039d09819a557469b`). |
-| `oracle/grid_v8_oracle.hpp` | **Frozen v8 External AI-DC Microgrid+BESS & GFM-VSM Stability Oracle** (`oracle/ORACLE_V8.sha256`: `c01f68c24a5447c2440ff262b96b5d6de3269611767d49dca697072db46c9ff8`). |
-| `oracle/grid_v9_oracle.hpp` | **Frozen v9 External IEEE Std 519 Multi-Harmonic & Black-Start Restoration Oracle** (`oracle/ORACLE_V9.sha256`: `d5c32df0d550fe6a87a40a553e6b592385dc8e2e529fc5597ec3fd1bf2426d5b`). Independently builds complex harmonic admittance $Y(h\omega)$ for $h \in \{5, 7, 11, 13\}$, verifies $\|Y_h V_h - I_h\|_\infty < 1e-12$, independently computes bus $\text{THD}_V$ (rejecting spoofed THD & fake voltages), verifies unfiltered violation (`> 5.0%`) vs filtered IEEE 519 compliance (`< 5.0%` at every bus), and independently verifies every black-start energization step from `0 MW` blackout for BFS graph connectivity, cranking-power budget, exact AC Kirchhoff residual `< 1e-11 p.u.`, `[0.90, 1.10]` p.u. voltage, `<= 100%` thermal loading, monotonic pickup (`0` trips), and `100%` critical & total load restoration. |
+| `oracle/grid_v3_oracle.hpp` .. `oracle/grid_v9_oracle.hpp` | **Frozen v3–v9 External FP64 Physics Oracles** (`ORACLE_V3.sha256`..`ORACLE_V9.sha256`): SCUC & N-1-1, WLS Cyber-Defense & OTS, CPF & Stochastic AC-OPF, VSC-HVDC & 3-Phase Distribution, Modal/PSS & IEEE 738 DLR, AI-DC Microgrid+BESS & GFM-VSM, and IEEE 519 Harmonics & Black-Start Restoration. |
+| `oracle/grid_v10_oracle.hpp` | **Frozen v10 External AC-OPF LMP & IEC 60909 Short-Circuit Oracle** (`oracle/ORACLE_V10.sha256`: `23240eeb9589316d34967775e240c017dc5aef8987a5b1eac633b9d3f64b1b10`). Independently verifies exact AC Kirchhoff balance (`< 1e-11 p.u.`), independent $J_{\text{PF}}^T$ LMP decomposition (`< 1e-10 $/MWh`), generator KKT stationarity (`< 1e-6 $/MWh`), thermal complementary slackness, and non-negative FTR Merchandising Surplus (`>= -1e-6 $/hr`); independently builds $Y_{\text{bus}}^{(0,1,2)}$, verifies $\|Y_{\text{bus}}^{(s)} Z_{\text{bus}}^{(s)} - I\|_\infty < 1e-12$, checks all 4 Fortescue fault types (`3PH, SLG, LL, DLG`) to `< 1e-11 p.u.` with exact bolted-fault zero-voltage boundaries, and verifies IEC 60909 circuit-breaker interrupting margins. |
 | `data/ieee_grids.hpp`, `grid_5000.hpp`, `grid_10000.hpp` | Verified **IEEE 14 / 30 / 57 / 118 / 300-bus**, **Synthetic-1000**, **Synthetic-5000**, and **Synthetic-10000** continental transmission systems + **IEEE-14-SC / IEEE-30-SC** + **100 MW AI Data-Center Microgrid**. |
-| `solvers/v0..v16_*.hpp` | Dense & CSR Sparse NR, RCM Sparse LU + AVX2 (`10,000` buses), 4T N-1 Screener, SC-AC-OPF, RK4 Transient Stability, N-1-1 Cascade, 24h AC-SCUC, AC WLS Cyber-Defense (`v7`), OTS (`v8`), CPF (`v9`), Stochastic AC-OPF (`v10`), Hybrid AC/4T VSC-HVDC (`v11`), 3-Phase Distribution BFS & Rebalancing (`v12`), Modal/PSS (`v13`), IEEE 738 DLR AC-OPF (`v14`), AI-DC Microgrid+BESS (`v15`), and GFM-VSM Stability (`v16`). |
-| `solvers/v17_harmonic_thd_filter.hpp` | **IEEE Std 519 Multi-Harmonic Power-Quality & Shunt Filter Optimizer**: complex FP64 harmonic nodal solver for IEEE-30 + 100 MW AI-DC 6-pulse/12-pulse rectifiers ($h \in \{5, 7, 11, 13\}$) + multi-branch Single-Tuned LC (`5th, 7th, 11th`) & C-Type Damped High-Pass (`13th`) shunt filter optimizer (`8.452% → 0.725%` THD, `-91.4%`, `1.55e-17` residual) + 4-core OpenMP 64-scenario sweep (`2.66x`, `64/64 PASS`). |
-| `solvers/v18_blackstart_restoration.hpp` | **Cold-Load Black-Start Grid Restoration Sequencer**: multi-step restoration planner from `0 MW` blackout on IEEE-14 (`6` steps) & IEEE-30 (`8` steps), expanding connected cranking paths from black-start hydro/gas units to NBS generators within cranking-power budgets and picking up priority AI/hospital/substation loads with `< 1e-13 p.u.` AC Kirchhoff residual and `0` violations/trips + 4-core OpenMP 32-scenario sweep (`1.84x`, `32/32 PASS`). |
-| `cabi/northstar_grid_cabi.h` & `cabi/northstar_grid_cabi.cpp` | **Unified Backwards-Compatible C99/C11 ABI v9 (`lib/libnorthstar_grid.so`)** exporting all 12 v5–v8 symbols + `ns_grid_harmonic_thd_ieee30` and `ns_grid_blackstart_restore` (`ns_grid_version() -> "9.0.0"`, `ns_grid_abi_version() -> 9`, **14 symbols**). |
-| `python/northstar_grid/__init__.py`, `tests/test_cabi_v5..v9.py` | **Zero-Dependency Python `ctypes` SDK** & E2E verification tests proving 100% v5–v8 backwards compatibility and all 14 v9 C ABI symbols against the frozen oracles. |
-| `tests/test_v2_physics.cpp` .. `tests/test_v9_oracle.cpp` | Adversarial ASan+UBSan unit test suites (`test_oracle.cpp`, `test_v2_physics.cpp`, 16 v3, 16 v4, 16 v5, 16 v6, 16 v7, 18 v8, and **18 v9 IEEE 519 Harmonics & Black-Start tests**). |
-| `scripts/bench_grid*.cpp` | 4-core hardware benchmark suites emitting `results/grid_v2_results.json`..`results/grid_v6_results.json`, `results/grid_v7_benchmarks.json`, `results/grid_v8_benchmarks.json`, and `results/grid_v9_benchmarks.json` (`measured_on_silicon: true`, `gpu_measured: false`). |
-| `scripts/run_all_gates.sh` | **14-gate CI runner** (`OMP_WAIT_POLICY=PASSIVE`): 8 Frozen Oracle SHA-256 locks → v1–v9 ASan+UBSan adversarial tests → `lib/libnorthstar_grid.so` ABI v9 + v5–v9 Python SDK E2E → zero-warning `-Werror` AVX2+OpenMP release builds → 4T v2–v9 benchmarks & oracle verification → SHA-256 signed `results/grid_receipt.json` → Zero-CDN `site/index.html`. |
-| `site/index.html` | Self-contained **Zero-CDN** interactive v9.0.0 dashboard featuring v17 IEEE 519 per-bus THD before/after chart, v18 Black-Start restoration curves, v15 AI-DC Microgrid+BESS, v16 GFM-VSM stability map, v13 Modal/PSS, v14 IEEE 738 DLR, 4T VSC-HVDC, 3-Phase Rebalancing, CPF, Stochastic OPF, 10,000-bus scaling, WLS, OTS, N-1-1, SCUC, and signed SHA-256 receipt. |
+| `solvers/v0..v18_*.hpp` | Dense & CSR Sparse NR, RCM Sparse LU + AVX2 (`10,000` buses), 4T N-1 Screener, SC-AC-OPF, RK4 Transient Stability, N-1-1 Cascade, 24h AC-SCUC, AC WLS Cyber-Defense (`v7`), OTS (`v8`), CPF (`v9`), Stochastic AC-OPF (`v10`), Hybrid AC/4T VSC-HVDC (`v11`), 3-Phase Distribution (`v12`), Modal/PSS (`v13`), IEEE 738 DLR AC-OPF (`v14`), AI-DC Microgrid+BESS (`v15`), GFM-VSM (`v16`), IEEE 519 Harmonics (`v17`), and Cold-Load Black-Start (`v18`). |
+| `solvers/v19_ac_opf_lmp.hpp` | **Exact AC-OPF LMP Decomposition & FTR Revenue Adequacy Solver**: SQP / active-set Newton AC-OPF solver for congested IEEE-14 & IEEE-30 corridors computing exact nodal $\text{LMP}_i = \lambda_{\text{energy}} + \lambda_{\text{cong},i} + \lambda_{\text{loss},i}$ (`KKT <= 1.78e-13 $/MWh`, `AC <= 8.05e-15 p.u.`, positive FTR merchandising surplus) + 4-core OpenMP 64-load-level LMP price-duration sweep (`2.19x`, `64/64 PASS`). |
+| `solvers/v20_short_circuit_faults.hpp` | **IEC 60909 Symmetrical-Component 3-Phase Short-Circuit & Breaker-Duty Analyzer**: exact FP64 complex Gauss-Jordan $Z_{\text{bus}}^{(0,1,2)}$ builder (`||Y*Z - I||_inf <= 4.00e-15`), solving all 4 fault types (`3PH, SLG, LL, DLG`) at every bus on IEEE-14 (`56/56`) & IEEE-30 (`120/120`), exact ABC phase voltage/current reconstruction (`0.00e+00` error), breaker interrupting duty/margin checks + 4-core OpenMP 64-topology (`7,680`-fault) sweep (`1.69x`, `64/64 PASS`). |
+| `cabi/northstar_grid_cabi.h` & `cabi/northstar_grid_cabi.cpp` | **Unified Backwards-Compatible C99/C11 ABI v10 (`lib/libnorthstar_grid.so`)** exporting all 14 v5–v9 symbols + `ns_grid_lmp_opf_ieee30` and `ns_grid_short_circuit_ieee30` (`ns_grid_version() -> "10.0.0"`, `ns_grid_abi_version() -> 10`, **16 symbols**). |
+| `python/northstar_grid/__init__.py`, `tests/test_cabi_v5..v10.py` | **Zero-Dependency Python `ctypes` SDK** & E2E verification tests proving 100% v5–v9 backwards compatibility and all 16 v10 C ABI symbols against the frozen oracles. |
+| `tests/test_v2_physics.cpp` .. `tests/test_v10_oracle.cpp` | Adversarial ASan+UBSan unit test suites (`test_oracle.cpp`, `test_v2_physics.cpp`, 16 v3, 16 v4, 16 v5, 16 v6, 16 v7, 18 v8, 18 v9, and **20 v10 AC-OPF LMP & IEC 60909 Short-Circuit tests**). |
+| `scripts/bench_grid*.cpp` | 4-core hardware benchmark suites emitting `results/grid_v2_results.json`..`results/grid_v6_results.json` and `results/grid_v7_benchmarks.json`..`results/grid_v10_benchmarks.json` (`measured_on_silicon: true`, `gpu_measured: false`). |
+| `scripts/run_all_gates.sh` | **15-gate CI runner** (`OMP_WAIT_POLICY=PASSIVE`): 9 Frozen Oracle SHA-256 locks → v1–v10 ASan+UBSan adversarial tests → `lib/libnorthstar_grid.so` ABI v10 + v5–v10 Python SDK E2E → zero-warning `-Werror` AVX2+OpenMP release builds → 4T v2–v10 benchmarks & oracle verification → SHA-256 signed `results/grid_receipt.json` → Zero-CDN `site/index.html`. |
+| `site/index.html` | Self-contained **Zero-CDN** interactive v10.0.0 dashboard featuring v19 IEEE-30 nodal LMP decomposition, v20 IEC 60909 3-phase short-circuit & breaker duty charts, v17 Harmonics, v18 Black-Start, v15 Microgrid+BESS, v16 GFM-VSM, v13 Modal/PSS, v14 DLR, HVDC, 3-Phase Rebalancing, CPF, Stochastic OPF, 10,000-bus scaling, WLS, OTS, N-1-1, SCUC, and signed SHA-256 receipt. |
 
 ---
 
 ## Verified 4-Core Silicon Results (`OMP_NUM_THREADS=4`, `measured_on_silicon: true`, `gpu_measured: false`)
 
-### 1. IEEE Std 519 Multi-Harmonic Power-Quality & Shunt Filter Optimizer (`v17_harmonic_thd_filter`, Frozen v9 Oracle)
+### 1. Exact AC-OPF LMP Decomposition & FTR Revenue Adequacy (`v19_ac_opf_lmp`, Frozen v10 Oracle)
 
-| System | Unfiltered Max `THD_V` | Filtered Max `THD_V` | Reduction | IEEE 519 Violations (`>= 5%`) | Shunt Filter Bank | Complex Residual `\|\|Y_h V_h - I_h\|\|_inf` | 64-Scenario OpenMP Sweep | Frozen v9 Oracle |
-|---|---:|---:|---:|---|---:|---:|---:|---|
-| **IEEE-30 + 100 MW AI-DC** | **`8.452%`** (Bus 20) | **`0.725%`** (Bus 0) | **-91.4%** | `21` → **`0`** | `76.0 MVAr` (12 LC + C-Type branches) | **`1.55e-17 p.u.`** | **2.66x** (`128.8 → 48.5 ms`, `64/64 PASS`) | **PASS** |
+| Grid | Total Cost | Reference $\lambda_E$ | Nodal LMP Range (Spread) | Binding Corridors | FTR Merchandising Surplus | KKT Stationarity | AC Kirchhoff Residual | Runtime | Frozen v10 Oracle |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---|
+| **IEEE-14-Congested-LMP** | `$5,815.84/hr` | `$22.15/MWh` | `$21.14–$23.18/MWh` (`$2.04`) | `1` | **`$129.20/hr`** (`>= 0`) | **`1.67e-13 $/MWh`** | **`4.50e-15 p.u.`** | `2.39 ms` | **PASS** |
+| **IEEE-30-Congested-LMP** | `$5,428.21/hr` | `$20.97/MWh` | `$20.44–$22.77/MWh` (`$2.34`) | `2` | **`$109.76/hr`** (`>= 0`) | **`1.78e-13 $/MWh`** | **`8.05e-15 p.u.`** | `5.95 ms` | **PASS** |
 
-### 2. Cold-Load Black-Start Grid Restoration Sequencer (`v18_blackstart_restoration`, Frozen v9 Oracle)
+- **64-Load-Level IEEE-30 LMP Price-Duration Sweep (4-Core OpenMP)**: `360.66 ms` (serial) → **`164.42 ms`** (**`2.19x`**), `64/64` oracle PASS, `max_lmp_diff = 0.00e+00 $/MWh`.
 
-| Grid | Restoration Steps | Blackout → Restored MW | Critical Load | Voltage Range (`[0.90, 1.10]`) | Peak Thermal (`<= 100%`) | Worst AC Kirchhoff Residual | Trips | Runtime | Frozen v9 Oracle |
-|---|---:|---:|---:|---|---:|---:|---:|---:|---|
-| **IEEE-14-BlackStart** | **`6 / 6 PASS`** | `0.0 → 259.0 MW` | **`100.0%`** | `[1.0022, 1.0681] p.u.` | `48.98%` | **`8.99e-15 p.u.`** | **`0`** | `0.20 ms` | **PASS** |
-| **IEEE-30-BlackStart** | **`8 / 8 PASS`** | `0.0 → 243.4 MW` | **`100.0%`** | `[0.9750, 1.0819] p.u.` | `45.95%` | **`2.17e-14 p.u.`** | **`0`** | `0.70 ms` | **PASS** |
+### 2. IEC 60909 Symmetrical-Component 3-Phase Short-Circuit & Breaker Duty (`v20_short_circuit_faults`, Frozen v10 Oracle)
 
-- **32-Scenario IEEE-30 Black-Start Sweep (4-Core OpenMP)**: `27.11 ms` (serial) → **`14.72 ms`** (**`1.84x`**), `32/32` oracle PASS, `max_mismatch_diff = 0.00e+00 p.u.`.
+| Grid | Faults Verified (`3PH/SLG/LL/DLG`) | Peak Symmetrical Fault $I''_k$ | Peak Breaker Duty | Min Breaker Margin | Matrix Inverse `\|\|Y*Z - I\|\|_inf` | ABC Phase V Error | Violations | Runtime | Frozen v10 Oracle |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---|
+| **IEEE-14-IEC60909-Faults** | **`56 / 56 PASS`** | `8.17 kA` (Bus 1, DLG) | `25.95%` | `18.83 kA` | **`9.87e-16`** | **`0.00e+00 p.u.`** | **`0`** | `0.04 ms` | **PASS** |
+| **IEEE-30-IEC60909-Faults** | **`120 / 120 PASS`** | `8.80 kA` (Bus 1, 3PH) | `32.76%` | `16.81 kA` | **`4.00e-15`** | **`0.00e+00 p.u.`** | **`0`** | `0.17 ms` | **PASS** |
 
-### 3. Unified Backwards-Compatible C ABI v9 (`lib/libnorthstar_grid.so`) & Python `ctypes` SDK
+- **64-Topology IEEE-30 Fault Sweep (`7,680` Faults, 4-Core OpenMP)**: `9.93 ms` (serial) → **`5.87 ms`** (**`1.69x`**), `64/64` oracle PASS, `max_ka_diff = 0.00e+00 kA`.
+
+### 3. Unified Backwards-Compatible C ABI v10 (`lib/libnorthstar_grid.so`) & Python `ctypes` SDK
 
 ```python
 from northstar_grid import NorthStarGrid
 
 ng = NorthStarGrid()
-print(ng.version(), ng.abi_version())          # "9.0.0", 9
+print(ng.version(), ng.abi_version())          # "10.0.0", 10
+lmp = ng.lmp_opf_ieee30()                      # Cost=$5428.21/hr, LMP=$20.44..$22.77/MWh, FTR=$109.76/hr, KKT=1.78e-13, Oracle v10=PASS
+sc = ng.short_circuit_ieee30()                 # 120/120 faults, Max I''k=8.80 kA (Bus 1 3PH), Duty=32.76%, ||YZ-I||=4.00e-15, Oracle v10=PASS
 harm = ng.harmonic_thd_ieee30()                # THD 8.452%->0.725% (-91.4%), viol 21->0, res=1.55e-17, Oracle v9=PASS
-bs14 = ng.blackstart_restore(14)               # 6/6 steps, 0->259.0 MW (100% crit), mis=8.99e-15, trips=0, Oracle v9=PASS
 bs30 = ng.blackstart_restore(30)               # 8/8 steps, 0->243.4 MW (100% crit), mis=2.17e-14, trips=0, Oracle v9=PASS
 mg = ng.microgrid_bess_100mw()                 # $365245->$213936/day (-41.43%), peak 100->75 MW (-25.00%), Oracle v8=PASS
 gfm = ng.gfm_vsm_stability()                   # GFL 57.23 Hz (COLLAPSE) vs GFM-VSM 59.69 Hz (RoCoF 0.726 Hz/s), Oracle v8=PASS
@@ -68,19 +67,20 @@ cpf30 = ng.cpf_margin_ieee30()                 # lambda_max=3.0136, +490.11 MW, 
 wls30 = ng.wls_cyber_check_ieee30(25.0)        # J 567.4->128.1, exact localized, Oracle v4=PASS
 ```
 
-### 4. Preserved v2.0.0 – v8.0.0 Suites (100% Verified)
+### 4. Preserved v2.0.0 – v9.0.0 Suites (100% Verified)
 
-- **AI-DC Microgrid & BESS (`v15`)** & **GFM-VSM Stability (`v16`)**: `-41.43%` cost, `-25.00%` peak, `0.00e+00` PB/SoC err; GFL `57.23 Hz` collapse vs GFM-VSM `59.69 Hz` (`0.726 Hz/s`) (**Oracle v8: PASS**).
-- **Modal Stability & PSS Optimizer (`v13`)** & **IEEE Std 738 DLR AC-OPF (`v14`)**: `Kundur` `zeta 0.54% → 32.54%`, `IEEE-30` DLR `-13.04%`, `Tc <= 75 °C` (**Oracle v7: PASS**).
-- **Hybrid AC / 4-Terminal ±500 kV VSC-HVDC (`v11`)** & **Three-Phase Unbalanced Distribution (`v12`)**: `150 MW` wind → `100 MW` AI-DC; `IEEE-123` `VUF 2.57% → 0.029%` (**Oracle v6: PASS**).
+- **IEEE 519 Harmonics (`v17`)** & **Cold-Load Black-Start (`v18`)**: `THD 8.452% → 0.725%` (`21 → 0` violations); IEEE-14 `6/6` & IEEE-30 `8/8` restoration (`100%` critical load, `0` trips) (**Oracle v9: PASS**).
+- **AI-DC Microgrid & BESS (`v15`)** & **GFM-VSM Stability (`v16`)**: `-41.43%` cost, `-25.00%` peak; GFL `57.23 Hz` collapse vs GFM-VSM `59.69 Hz` (**Oracle v8: PASS**).
+- **Modal Stability & PSS (`v13`)** & **IEEE Std 738 DLR AC-OPF (`v14`)**: `Kundur` `zeta 0.54% → 32.54%`; `IEEE-30` DLR `-13.04%` (**Oracle v7: PASS**).
+- **Hybrid AC / 4-Terminal ±500 kV VSC-HVDC (`v11`)** & **Three-Phase Distribution (`v12`)**: `150 MW` wind → `100 MW` AI-DC; `IEEE-123` `VUF 2.57% → 0.029%` (**Oracle v6: PASS**).
 - **CPF (`v9`)**, **Stochastic AC-OPF (`v10`, `S=5`)**, **10,000-Bus Continental AC Power Flow (`v2_rcm_sparse_pf`)**, **AC WLS Cyber-Defense (`v7`)**, **OTS (`v8`)**, **N-1-1 Cascade (`v5`)**, **24h AC-SCUC + BESS (`v6`)**, **SC-AC-OPF (`v3`)**, and **RK4 Transient Stability (`v4`)**.
 
 ---
 
-## Reproducing All 14 Verification Gates
+## Reproducing All 15 Verification Gates
 
 ```bash
 ./scripts/run_all_gates.sh
 ```
 
-Verifies all eight frozen oracle SHA-256 locks (`ORACLE.sha256`, `ORACLE_V3.sha256`..`ORACLE_V9.sha256`), compiles and runs v1–v9 adversarial tests under ASan+UBSan with `-Wall -Wextra -Werror`, builds `lib/libnorthstar_grid.so` (ABI v9) and runs `tests/test_cabi_v5.py`..`tests/test_cabi_v9.py`, runs the 4-core v2–v9 release benchmarks, signs `results/grid_receipt.json`, and regenerates the Zero-CDN `site/index.html` dashboard.
+Verifies all nine frozen oracle SHA-256 locks (`ORACLE.sha256`, `ORACLE_V3.sha256`..`ORACLE_V10.sha256`), compiles and runs v1–v10 adversarial tests under ASan+UBSan with `-Wall -Wextra -Werror`, builds `lib/libnorthstar_grid.so` (ABI v10) and runs `tests/test_cabi_v5.py`..`tests/test_cabi_v10.py`, runs the 4-core v2–v10 release benchmarks, signs `results/grid_receipt.json`, and regenerates the Zero-CDN `site/index.html` dashboard.

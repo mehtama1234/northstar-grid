@@ -217,6 +217,47 @@ class _NSBlackStartResult(ctypes.Structure):
     ]
 
 
+class _NSLmpOpfResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("binding_thermal_lines", ctypes.c_int32),
+        ("unconstrained_gens", ctypes.c_int32),
+        ("total_cost_hr", ctypes.c_double),
+        ("lambda_energy", ctypes.c_double),
+        ("min_lmp", ctypes.c_double),
+        ("max_lmp", ctypes.c_double),
+        ("lmp_spread", ctypes.c_double),
+        ("merchandising_surplus_hr", ctypes.c_double),
+        ("congestion_rent_hr", ctypes.c_double),
+        ("ac_max_mismatch_pu", ctypes.c_double),
+        ("max_lmp_oracle_err", ctypes.c_double),
+        ("max_kkt_err", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSShortCircuitResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("total_faults", ctypes.c_int32),
+        ("faults_passed", ctypes.c_int32),
+        ("breaker_violations", ctypes.c_int32),
+        ("worst_fault_bus", ctypes.c_int32),
+        ("worst_fault_type", ctypes.c_int32),
+        ("_pad", ctypes.c_int32),
+        ("system_max_fault_ka", ctypes.c_double),
+        ("max_breaker_duty_pct", ctypes.c_double),
+        ("min_breaker_margin_ka", ctypes.c_double),
+        ("max_zbus_inv_err", ctypes.c_double),
+        ("max_abc_i_err_pu", ctypes.c_double),
+        ("max_abc_v_err_pu", ctypes.c_double),
+        ("max_bolted_boundary_err_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
 @dataclass(frozen=True)
 class PowerFlowResult:
     converged: bool
@@ -410,6 +451,44 @@ class BlackStartResult:
     runtime_ms: float
 
 
+@dataclass(frozen=True)
+class LmpOpfResult:
+    oracle_ok: bool
+    buses: int
+    binding_thermal_lines: int
+    unconstrained_gens: int
+    total_cost_hr: float
+    lambda_energy: float
+    min_lmp: float
+    max_lmp: float
+    lmp_spread: float
+    merchandising_surplus_hr: float
+    congestion_rent_hr: float
+    ac_max_mismatch_pu: float
+    max_lmp_oracle_err: float
+    max_kkt_err: float
+    runtime_ms: float
+
+
+@dataclass(frozen=True)
+class ShortCircuitResult:
+    oracle_ok: bool
+    buses: int
+    total_faults: int
+    faults_passed: int
+    breaker_violations: int
+    worst_fault_bus: int
+    worst_fault_type: str
+    system_max_fault_ka: float
+    max_breaker_duty_pct: float
+    min_breaker_margin_ka: float
+    max_zbus_inv_err: float
+    max_abc_i_err_pu: float
+    max_abc_v_err_pu: float
+    max_bolted_boundary_err_pu: float
+    runtime_ms: float
+
+
 def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
     if lib_path:
         p = pathlib.Path(lib_path)
@@ -434,7 +513,7 @@ def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
 
 
 class NorthStarGrid:
-    """Zero-dependency ctypes binding to libnorthstar_grid.so (ABI v9)."""
+    """Zero-dependency ctypes binding to libnorthstar_grid.so (ABI v10)."""
 
     def __init__(self, lib_path: Optional[str] = None) -> None:
         self.lib_path = _find_library(lib_path)
@@ -491,6 +570,14 @@ class NorthStarGrid:
             ctypes.POINTER(_NSBlackStartResult),
         ]
         self._lib.ns_grid_blackstart_restore.restype = ctypes.c_int32
+
+        self._lib.ns_grid_lmp_opf_ieee30.argtypes = [ctypes.POINTER(_NSLmpOpfResult)]
+        self._lib.ns_grid_lmp_opf_ieee30.restype = ctypes.c_int32
+
+        self._lib.ns_grid_short_circuit_ieee30.argtypes = [
+            ctypes.POINTER(_NSShortCircuitResult)
+        ]
+        self._lib.ns_grid_short_circuit_ieee30.restype = ctypes.c_int32
 
     def version(self) -> str:
         raw = self._lib.ns_grid_version()
@@ -753,6 +840,53 @@ class NorthStarGrid:
             runtime_ms=float(out.runtime_ms),
         )
 
+    def lmp_opf_ieee30(self) -> LmpOpfResult:
+        out = _NSLmpOpfResult()
+        rc = self._lib.ns_grid_lmp_opf_ieee30(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_lmp_opf_ieee30 failed with code {rc}")
+        return LmpOpfResult(
+            oracle_ok=bool(out.oracle_ok),
+            buses=int(out.buses),
+            binding_thermal_lines=int(out.binding_thermal_lines),
+            unconstrained_gens=int(out.unconstrained_gens),
+            total_cost_hr=float(out.total_cost_hr),
+            lambda_energy=float(out.lambda_energy),
+            min_lmp=float(out.min_lmp),
+            max_lmp=float(out.max_lmp),
+            lmp_spread=float(out.lmp_spread),
+            merchandising_surplus_hr=float(out.merchandising_surplus_hr),
+            congestion_rent_hr=float(out.congestion_rent_hr),
+            ac_max_mismatch_pu=float(out.ac_max_mismatch_pu),
+            max_lmp_oracle_err=float(out.max_lmp_oracle_err),
+            max_kkt_err=float(out.max_kkt_err),
+            runtime_ms=float(out.runtime_ms),
+        )
+
+    def short_circuit_ieee30(self) -> ShortCircuitResult:
+        out = _NSShortCircuitResult()
+        rc = self._lib.ns_grid_short_circuit_ieee30(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_short_circuit_ieee30 failed with code {rc}")
+        fault_names = {0: "3PH", 1: "SLG", 2: "LL", 3: "DLG"}
+        return ShortCircuitResult(
+            oracle_ok=bool(out.oracle_ok),
+            buses=int(out.buses),
+            total_faults=int(out.total_faults),
+            faults_passed=int(out.faults_passed),
+            breaker_violations=int(out.breaker_violations),
+            worst_fault_bus=int(out.worst_fault_bus),
+            worst_fault_type=fault_names.get(int(out.worst_fault_type), "UNKNOWN"),
+            system_max_fault_ka=float(out.system_max_fault_ka),
+            max_breaker_duty_pct=float(out.max_breaker_duty_pct),
+            min_breaker_margin_ka=float(out.min_breaker_margin_ka),
+            max_zbus_inv_err=float(out.max_zbus_inv_err),
+            max_abc_i_err_pu=float(out.max_abc_i_err_pu),
+            max_abc_v_err_pu=float(out.max_abc_v_err_pu),
+            max_bolted_boundary_err_pu=float(out.max_bolted_boundary_err_pu),
+            runtime_ms=float(out.runtime_ms),
+        )
+
 
 __all__ = [
     "NorthStarGrid",
@@ -767,4 +901,6 @@ __all__ = [
     "GfmVsmResult",
     "HarmonicTHDResult",
     "BlackStartResult",
+    "LmpOpfResult",
+    "ShortCircuitResult",
 ]

@@ -28,10 +28,10 @@
       "max_left_residual": 8.803508e-14,
       "trace_error": 2.842171e-14,
       "max_participation_sum_err": 3.330669e-16,
-      "baseline_eigen_ms": 0.458464,
-      "optimized_eigen_ms": 0.245667,
-      "eigen_speedup_x": 1.866201,
-      "total_opt_ms": 5.692672
+      "baseline_eigen_ms": 0.431926,
+      "optimized_eigen_ms": 0.246583,
+      "eigen_speedup_x": 1.751645,
+      "total_opt_ms": 4.178531
     },
     {
       "system": "NewEngland-39Bus-10Gen",
@@ -53,10 +53,10 @@
       "max_left_residual": 8.551291e-14,
       "trace_error": 5.684342e-14,
       "max_participation_sum_err": 4.440892e-16,
-      "baseline_eigen_ms": 10.204637,
-      "optimized_eigen_ms": 2.380206,
-      "eigen_speedup_x": 4.287292,
-      "total_opt_ms": 71.441048
+      "baseline_eigen_ms": 5.776070,
+      "optimized_eigen_ms": 2.215383,
+      "eigen_speedup_x": 2.607256,
+      "total_opt_ms": 41.962326
     }
   ],
   "ieee738_physics_v14": {
@@ -74,9 +74,9 @@
     "transient_oracle_ok": true,
     "corridor_sweep": {
       "num_scenarios": 65536,
-      "scalar_ms": 24.749399,
-      "avx2_omp_ms": 8.122585,
-      "speedup_x": 3.046986,
+      "scalar_ms": 12.785378,
+      "avx2_omp_ms": 6.345084,
+      "speedup_x": 2.015005,
       "max_abs_diff_a": 9.094947e-13,
       "mean_ampacity_a": 1481.387896
     }
@@ -97,7 +97,7 @@
       "max_heat_balance_err_w_m": 7.105427e-14,
       "static_kirchhoff_mismatch_pu": 5.107026e-15,
       "dlr_kirchhoff_mismatch_pu": 9.896490e-15,
-      "runtime_ms": 13.339646
+      "runtime_ms": 13.387644
     },
     {
       "grid": "IEEE-30-DLR",
@@ -114,7 +114,7 @@
       "max_heat_balance_err_w_m": 7.105427e-14,
       "static_kirchhoff_mismatch_pu": 1.525516e-14,
       "dlr_kirchhoff_mismatch_pu": 1.011711e-14,
-      "runtime_ms": 41.966019
+      "runtime_ms": 42.497985
     },
     {
       "grid": "IEEE-118-DLR",
@@ -131,7 +131,7 @@
       "max_heat_balance_err_w_m": 7.105427e-14,
       "static_kirchhoff_mismatch_pu": 4.460321e-14,
       "dlr_kirchhoff_mismatch_pu": 3.951006e-14,
-      "runtime_ms": 828.293168
+      "runtime_ms": 827.331801
     }
   ]
 }

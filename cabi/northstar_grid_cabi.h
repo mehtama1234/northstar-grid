@@ -2,11 +2,11 @@
 #define NORTHSTAR_GRID_CABI_H
 
 /* ============================================================================
- * NorthStar-Grid v9.0.0 — Stable Backwards-Compatible C ABI Header
- * (libnorthstar_grid.so, ABI v9 — 100% backwards compatible with v5, v6, v7 & v8)
+ * NorthStar-Grid v10.0.0 — Stable Backwards-Compatible C ABI Header
+ * (libnorthstar_grid.so, ABI v10 — 100% backwards compatible with v5..v9)
  * Pure C99/C11 interface for Python ctypes, Rust FFI, Go cgo, Julia, C#.
  * Every solver entrypoint independently verifies its output against the
- * frozen external FP64 physics oracles (v1, v4, v5, v6, v7, v8, v9) before returning.
+ * frozen external FP64 physics oracles (v1, v4..v10) before returning.
  * ============================================================================ */
 
 #include <stdint.h>
@@ -21,7 +21,7 @@ extern "C" {
 #define NS_GRID_API
 #endif
 
-#define NS_GRID_ABI_VERSION 9
+#define NS_GRID_ABI_VERSION 10
 #define NS_GRID_OK 0
 #define NS_GRID_ERR_NULL_ARG -1
 #define NS_GRID_ERR_SOLVE_FAILED -2
@@ -210,6 +210,45 @@ typedef struct ns_blackstart_result_t {
     double runtime_ms;                /* Wall-clock restoration planning runtime (ms) */
 } ns_blackstart_result_t;
 
+/* v10.0.0: Exact AC-OPF LMP Decomposition & FTR Revenue Adequacy (v19) */
+typedef struct ns_lmp_opf_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v10 verify_ac_opf_lmp passed */
+    int32_t buses;                    /* Number of buses (30) */
+    int32_t binding_thermal_lines;    /* Number of congested binding thermal lines */
+    int32_t unconstrained_gens;       /* Number of interior unconstrained generators */
+    double total_cost_hr;             /* Optimal generation cost ($/hr) */
+    double lambda_energy;             /* Reference bus energy component ($/MWh) */
+    double min_lmp;                   /* Minimum nodal LMP ($/MWh) */
+    double max_lmp;                   /* Maximum nodal LMP ($/MWh) */
+    double lmp_spread;                /* Nodal LMP spread max - min ($/MWh) */
+    double merchandising_surplus_hr;  /* FTR merchandising surplus ($/hr, >= 0) */
+    double congestion_rent_hr;        /* Congestion rent component ($/hr) */
+    double ac_max_mismatch_pu;        /* Exact AC Kirchhoff mismatch (p.u.) */
+    double max_lmp_oracle_err;        /* Max |LMP_sol - LMP_oracle| ($/MWh) */
+    double max_kkt_err;               /* Max generator KKT stationarity error ($/MWh) */
+    double runtime_ms;                /* Wall-clock AC-OPF LMP runtime (ms) */
+} ns_lmp_opf_result_t;
+
+/* v10.0.0: IEC 60909 Symmetrical-Component 3-Phase Short-Circuit Analysis (v20) */
+typedef struct ns_short_circuit_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v10 verify_short_circuit passed */
+    int32_t buses;                    /* Number of buses (30) */
+    int32_t total_faults;             /* Total faults checked (buses * 4 = 120) */
+    int32_t faults_passed;            /* Faults passing all Fortescue boundary checks */
+    int32_t breaker_violations;       /* Circuit-breaker interrupting rating violations (0) */
+    int32_t worst_fault_bus;          /* 0-based bus with highest symmetrical fault current */
+    int32_t worst_fault_type;         /* 0=3PH, 1=SLG, 2=LL, 3=DLG */
+    int32_t _pad;                     /* Alignment padding */
+    double system_max_fault_ka;       /* Peak symmetrical fault current I''_k (kA) */
+    double max_breaker_duty_pct;      /* Peak circuit-breaker interrupting duty (%) */
+    double min_breaker_margin_ka;     /* Minimum breaker interrupting margin (kA) */
+    double max_zbus_inv_err;          /* Max ||Y_bus^(s)*Z_bus^(s) - I||_inf */
+    double max_abc_i_err_pu;          /* Max ABC phase fault current error (p.u.) */
+    double max_abc_v_err_pu;          /* Max ABC phase voltage error (p.u.) */
+    double max_bolted_boundary_err_pu;/* Max bolted-fault zero-V/I boundary error (p.u.) */
+    double runtime_ms;                /* Wall-clock short-circuit analysis runtime (ms) */
+} ns_short_circuit_result_t;
+
 /* v5.0.0 symbols (100% preserved) */
 NS_GRID_API const char* ns_grid_version(void);
 NS_GRID_API int32_t ns_grid_abi_version(void);
@@ -232,10 +271,14 @@ NS_GRID_API int32_t ns_grid_dlr_opf_ieee30(ns_dlr_opf_result_t* out);
 NS_GRID_API int32_t ns_grid_microgrid_bess_100mw(ns_microgrid_bess_result_t* out);
 NS_GRID_API int32_t ns_grid_gfm_vsm_stability(ns_gfm_vsm_result_t* out);
 
-/* v9.0.0 symbols */
+/* v9.0.0 symbols (100% preserved) */
 NS_GRID_API int32_t ns_grid_harmonic_thd_ieee30(ns_harmonic_thd_result_t* out);
 NS_GRID_API int32_t ns_grid_blackstart_restore(int32_t ieee_buses,
                                                ns_blackstart_result_t* out);
+
+/* v10.0.0 symbols */
+NS_GRID_API int32_t ns_grid_lmp_opf_ieee30(ns_lmp_opf_result_t* out);
+NS_GRID_API int32_t ns_grid_short_circuit_ieee30(ns_short_circuit_result_t* out);
 
 #ifdef __cplusplus
 }

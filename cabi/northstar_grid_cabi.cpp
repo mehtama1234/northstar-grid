@@ -1,5 +1,5 @@
 // ============================================================================
-// NorthStar-Grid v9.0.0 — C ABI Implementation (libnorthstar_grid.so)
+// NorthStar-Grid v10.0.0 — C ABI Implementation (libnorthstar_grid.so)
 // Compiled with:
 //   g++ -O3 -march=native -mavx2 -mfma -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror
 //       cabi/northstar_grid_cabi.cpp -o lib/libnorthstar_grid.so
@@ -15,6 +15,7 @@
 #include "../oracle/grid_v7_oracle.hpp"
 #include "../oracle/grid_v8_oracle.hpp"
 #include "../oracle/grid_v9_oracle.hpp"
+#include "../oracle/grid_v10_oracle.hpp"
 #include "../solvers/v2_rcm_sparse_pf.hpp"
 #include "../solvers/v7_wls_state_estimation.hpp"
 #include "../solvers/v9_continuation_pf.hpp"
@@ -26,6 +27,8 @@
 #include "../solvers/v16_gfm_vsm_stability.hpp"
 #include "../solvers/v17_harmonic_thd_filter.hpp"
 #include "../solvers/v18_blackstart_restoration.hpp"
+#include "../solvers/v19_ac_opf_lmp.hpp"
+#include "../solvers/v20_short_circuit_faults.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -78,7 +81,7 @@ int32_t solve_grid_pf_rcm(const northstar::Grid& grid, ns_pf_result_t* out) {
 extern "C" {
 
 NS_GRID_API const char* ns_grid_version(void) {
-    return "9.0.0";
+    return "10.0.0";
 }
 
 NS_GRID_API int32_t ns_grid_abi_version(void) {
@@ -397,6 +400,66 @@ NS_GRID_API int32_t ns_grid_blackstart_restore(int32_t ieee_buses,
         out->max_v_pu = rep.max_v_pu_across_steps;
         out->max_line_loading_pct = rep.max_line_loading_pct;
         out->runtime_ms = plan.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_lmp_opf_ieee30(ns_lmp_opf_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto prob = northstar::solvers::make_ieee30_congested_lmp_problem();
+        const auto sol = northstar::solvers::solve_v19_ac_opf_lmp(prob);
+        const auto rep = northstar::oracle_v10::verify_ac_opf_lmp(prob, sol);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->buses = static_cast<int32_t>(prob.grid.buses.size());
+        out->binding_thermal_lines = rep.binding_thermal_lines;
+        out->unconstrained_gens = rep.unconstrained_gens;
+        out->total_cost_hr = rep.verified_total_cost_hr;
+        out->lambda_energy = sol.lambda_energy;
+        out->min_lmp = rep.min_lmp;
+        out->max_lmp = rep.max_lmp;
+        out->lmp_spread = rep.lmp_spread;
+        out->merchandising_surplus_hr = rep.verified_merchandising_surplus_hr;
+        out->congestion_rent_hr = rep.verified_congestion_rent_hr;
+        out->ac_max_mismatch_pu = rep.ac_max_mismatch_pu;
+        out->max_lmp_oracle_err = rep.max_lmp_oracle_err;
+        out->max_kkt_err = rep.max_kkt_stationarity_err;
+        out->runtime_ms = sol.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_short_circuit_ieee30(ns_short_circuit_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto prob = northstar::solvers::make_ieee30_short_circuit_problem();
+        const auto sol = northstar::solvers::solve_v20_short_circuit(prob);
+        const auto rep = northstar::oracle_v10::verify_short_circuit(prob, sol);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->buses = static_cast<int32_t>(prob.grid.buses.size());
+        out->total_faults = rep.total_faults_checked;
+        out->faults_passed = rep.faults_passed;
+        out->breaker_violations = rep.breaker_violations;
+        out->worst_fault_bus = rep.worst_fault_bus;
+        out->worst_fault_type = static_cast<int32_t>(rep.worst_fault_type);
+        out->system_max_fault_ka = rep.system_max_fault_ka;
+        out->max_breaker_duty_pct = rep.max_breaker_duty_pct;
+        out->min_breaker_margin_ka = rep.min_breaker_margin_ka;
+        out->max_zbus_inv_err = rep.max_zbus_inv_err;
+        out->max_abc_i_err_pu = rep.max_abc_i_err_pu;
+        out->max_abc_v_err_pu = rep.max_abc_v_err_pu;
+        out->max_bolted_boundary_err_pu = rep.max_bolted_boundary_err_pu;
+        out->runtime_ms = sol.runtime_ms;
 
         return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
     } catch (...) {
