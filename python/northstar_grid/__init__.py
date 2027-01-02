@@ -1,7 +1,7 @@
 """
-NorthStar-Grid v8.0.0 — Zero-Dependency Python ctypes SDK
-Wraps lib/libnorthstar_grid.so with exact C ABI v8 struct bindings
-(100% backwards-compatible with all v5, v6 & v7 symbols).
+NorthStar-Grid v9.0.0 — Zero-Dependency Python ctypes SDK
+Wraps lib/libnorthstar_grid.so with exact C ABI v9 struct bindings
+(100% backwards-compatible with all v5, v6, v7 & v8 symbols).
 """
 
 from __future__ import annotations
@@ -177,6 +177,46 @@ class _NSGfmVsmResult(ctypes.Structure):
     ]
 
 
+class _NSHarmonicTHDResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("num_harmonics", ctypes.c_int32),
+        ("num_filters", ctypes.c_int32),
+        ("buses_violating_before", ctypes.c_int32),
+        ("buses_violating_after", ctypes.c_int32),
+        ("worst_bus_before", ctypes.c_int32),
+        ("worst_bus_after", ctypes.c_int32),
+        ("max_thd_before_pct", ctypes.c_double),
+        ("max_thd_after_pct", ctypes.c_double),
+        ("thd_reduction_pct", ctypes.c_double),
+        ("total_filter_mvar", ctypes.c_double),
+        ("max_unfiltered_res_pu", ctypes.c_double),
+        ("max_filtered_res_pu", ctypes.c_double),
+        ("fundamental_pf_mis_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSBlackStartResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("num_steps", ctypes.c_int32),
+        ("steps_passed", ctypes.c_int32),
+        ("total_trips", ctypes.c_int32),
+        ("total_load_mw", ctypes.c_double),
+        ("total_critical_mw", ctypes.c_double),
+        ("final_critical_pct", ctypes.c_double),
+        ("final_total_pct", ctypes.c_double),
+        ("worst_mismatch_pu", ctypes.c_double),
+        ("min_v_pu", ctypes.c_double),
+        ("max_v_pu", ctypes.c_double),
+        ("max_line_loading_pct", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
 @dataclass(frozen=True)
 class PowerFlowResult:
     converged: bool
@@ -332,6 +372,44 @@ class GfmVsmResult:
     runtime_ms: float
 
 
+@dataclass(frozen=True)
+class HarmonicTHDResult:
+    oracle_ok: bool
+    buses: int
+    num_harmonics: int
+    num_filters: int
+    buses_violating_before: int
+    buses_violating_after: int
+    worst_bus_before: int
+    worst_bus_after: int
+    max_thd_before_pct: float
+    max_thd_after_pct: float
+    thd_reduction_pct: float
+    total_filter_mvar: float
+    max_unfiltered_res_pu: float
+    max_filtered_res_pu: float
+    fundamental_pf_mis_pu: float
+    runtime_ms: float
+
+
+@dataclass(frozen=True)
+class BlackStartResult:
+    oracle_ok: bool
+    buses: int
+    num_steps: int
+    steps_passed: int
+    total_trips: int
+    total_load_mw: float
+    total_critical_mw: float
+    final_critical_pct: float
+    final_total_pct: float
+    worst_mismatch_pu: float
+    min_v_pu: float
+    max_v_pu: float
+    max_line_loading_pct: float
+    runtime_ms: float
+
+
 def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
     if lib_path:
         p = pathlib.Path(lib_path)
@@ -356,7 +434,7 @@ def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
 
 
 class NorthStarGrid:
-    """Zero-dependency ctypes binding to libnorthstar_grid.so (ABI v6)."""
+    """Zero-dependency ctypes binding to libnorthstar_grid.so (ABI v9)."""
 
     def __init__(self, lib_path: Optional[str] = None) -> None:
         self.lib_path = _find_library(lib_path)
@@ -402,6 +480,17 @@ class NorthStarGrid:
 
         self._lib.ns_grid_gfm_vsm_stability.argtypes = [ctypes.POINTER(_NSGfmVsmResult)]
         self._lib.ns_grid_gfm_vsm_stability.restype = ctypes.c_int32
+
+        self._lib.ns_grid_harmonic_thd_ieee30.argtypes = [
+            ctypes.POINTER(_NSHarmonicTHDResult)
+        ]
+        self._lib.ns_grid_harmonic_thd_ieee30.restype = ctypes.c_int32
+
+        self._lib.ns_grid_blackstart_restore.argtypes = [
+            ctypes.c_int32,
+            ctypes.POINTER(_NSBlackStartResult),
+        ]
+        self._lib.ns_grid_blackstart_restore.restype = ctypes.c_int32
 
     def version(self) -> str:
         raw = self._lib.ns_grid_version()
@@ -614,6 +703,56 @@ class NorthStarGrid:
             runtime_ms=float(out.runtime_ms),
         )
 
+    def harmonic_thd_ieee30(self) -> HarmonicTHDResult:
+        out = _NSHarmonicTHDResult()
+        rc = self._lib.ns_grid_harmonic_thd_ieee30(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_harmonic_thd_ieee30 failed with code {rc}")
+        return HarmonicTHDResult(
+            oracle_ok=bool(out.oracle_ok),
+            buses=int(out.buses),
+            num_harmonics=int(out.num_harmonics),
+            num_filters=int(out.num_filters),
+            buses_violating_before=int(out.buses_violating_before),
+            buses_violating_after=int(out.buses_violating_after),
+            worst_bus_before=int(out.worst_bus_before),
+            worst_bus_after=int(out.worst_bus_after),
+            max_thd_before_pct=float(out.max_thd_before_pct),
+            max_thd_after_pct=float(out.max_thd_after_pct),
+            thd_reduction_pct=float(out.thd_reduction_pct),
+            total_filter_mvar=float(out.total_filter_mvar),
+            max_unfiltered_res_pu=float(out.max_unfiltered_res_pu),
+            max_filtered_res_pu=float(out.max_filtered_res_pu),
+            fundamental_pf_mis_pu=float(out.fundamental_pf_mis_pu),
+            runtime_ms=float(out.runtime_ms),
+        )
+
+    def blackstart_restore(self, ieee_buses: int = 30) -> BlackStartResult:
+        out = _NSBlackStartResult()
+        rc = self._lib.ns_grid_blackstart_restore(
+            ctypes.c_int32(ieee_buses), ctypes.byref(out)
+        )
+        if rc != 0:
+            raise RuntimeError(
+                f"ns_grid_blackstart_restore({ieee_buses}) failed with code {rc}"
+            )
+        return BlackStartResult(
+            oracle_ok=bool(out.oracle_ok),
+            buses=int(out.buses),
+            num_steps=int(out.num_steps),
+            steps_passed=int(out.steps_passed),
+            total_trips=int(out.total_trips),
+            total_load_mw=float(out.total_load_mw),
+            total_critical_mw=float(out.total_critical_mw),
+            final_critical_pct=float(out.final_critical_pct),
+            final_total_pct=float(out.final_total_pct),
+            worst_mismatch_pu=float(out.worst_mismatch_pu),
+            min_v_pu=float(out.min_v_pu),
+            max_v_pu=float(out.max_v_pu),
+            max_line_loading_pct=float(out.max_line_loading_pct),
+            runtime_ms=float(out.runtime_ms),
+        )
+
 
 __all__ = [
     "NorthStarGrid",
@@ -626,4 +765,6 @@ __all__ = [
     "DLROPFResult",
     "MicrogridBessResult",
     "GfmVsmResult",
+    "HarmonicTHDResult",
+    "BlackStartResult",
 ]

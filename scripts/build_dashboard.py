@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Grid v8.0.0 — Zero-CDN Interactive Dashboard Generator
+NorthStar-Grid v9.0.0 — Zero-CDN Interactive Dashboard Generator
 Populates site/index.html directly from verified silicon results:
   - results/grid_v2_results.json
   - results/grid_v3_results.json
@@ -9,6 +9,7 @@ Populates site/index.html directly from verified silicon results:
   - results/grid_v6_results.json
   - results/grid_v7_benchmarks.json
   - results/grid_v8_benchmarks.json
+  - results/grid_v9_benchmarks.json
   - results/grid_receipt.json
 """
 
@@ -23,6 +24,7 @@ v5 = json.loads((ROOT / "results/grid_v5_results.json").read_text())
 v6 = json.loads((ROOT / "results/grid_v6_results.json").read_text())
 v7 = json.loads((ROOT / "results/grid_v7_benchmarks.json").read_text())
 v8 = json.loads((ROOT / "results/grid_v8_benchmarks.json").read_text())
+v9 = json.loads((ROOT / "results/grid_v9_benchmarks.json").read_text())
 receipt = json.loads((ROOT / "results/grid_receipt.json").read_text())
 
 payload = receipt["payload"]
@@ -82,10 +84,10 @@ scaling.append({
 })
 
 embedded = {
-    "engine": "NorthStar-Grid v8.0.0",
-    "measured_on_silicon": v8["measured_on_silicon"],
-    "gpu_measured": v8["gpu_measured"],
-    "omp_threads": v8["omp_threads"],
+    "engine": "NorthStar-Grid v9.0.0",
+    "measured_on_silicon": v9["measured_on_silicon"],
+    "gpu_measured": v9["gpu_measured"],
+    "omp_threads": v9["omp_threads"],
     "oracle_v1_sha256": digests["oracle/ac_powerflow_oracle.hpp"],
     "oracle_v3_sha256": digests["oracle/grid_v3_oracle.hpp"],
     "oracle_v4_sha256": digests["oracle/grid_v4_oracle.hpp"],
@@ -93,8 +95,12 @@ embedded = {
     "oracle_v6_sha256": digests["oracle/grid_v6_oracle.hpp"],
     "oracle_v7_sha256": digests["oracle/grid_v7_oracle.hpp"],
     "oracle_v8_sha256": digests["oracle/grid_v8_oracle.hpp"],
+    "oracle_v9_sha256": digests["oracle/grid_v9_oracle.hpp"],
     "receipt_sha256": receipt["receipt_payload_sha256"],
     "timestamp_utc": payload["timestamp_utc"],
+    "harmonic_thd_v17": v9["harmonic_thd_v17"],
+    "blackstart_restoration_v18": v9["blackstart_restoration_v18"],
+    "blackstart_sweep_v18": v9["blackstart_sweep_v18"],
     "microgrid_bess_v15": v8["microgrid_bess_v15"],
     "gfm_vsm_stability_v16": v8["gfm_vsm_stability_v16"],
     "modal_stability_v13": v7["modal_stability_v13"],
@@ -122,7 +128,7 @@ html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NorthStar-Grid v8.0.0 — AI-DC Microgrid+BESS, GFM-VSM Stability, Modal/PSS, IEEE 738 DLR &amp; 10,000-Bus Dashboard</title>
+<title>NorthStar-Grid v9.0.0 — IEEE 519 Harmonics, Black-Start Restoration, AI-DC Microgrid+BESS, GFM-VSM &amp; 10,000-Bus Dashboard</title>
 <style>
   :root {{
     --bg: #0b101b;
@@ -215,8 +221,8 @@ html = f"""<!DOCTYPE html>
 <div class="wrap">
   <header>
     <div>
-      <h1>NorthStar-Grid v8.0.0</h1>
-      <div class="sub">AI Data-Center Microgrid &amp; BESS Peak-Shaving Co-Optimizer (v15), Grid-Forming Virtual Synchronous Machine (GFM-VSM) Frequency Stability (v16), C ABI v8 (12 Symbols) + Python SDK, Modal/PSS (v13), IEEE 738 DLR AC-OPF (v14), Hybrid VSC-HVDC (v11), 3-Phase Dist (v12), CPF, Stochastic OPF, 10,000-Bus RCM, WLS, OTS, N-1-1 &amp; SCUC (Zero-CDN)</div>
+      <h1>NorthStar-Grid v9.0.0</h1>
+      <div class="sub">IEEE Std 519 Multi-Harmonic Power-Quality &amp; Shunt Filter Optimizer (v17), Cold-Load Black-Start Grid Restoration Sequencer (v18), C ABI v9 (14 Symbols) + Python SDK, AI-DC Microgrid+BESS (v15), GFM-VSM Stability (v16), Modal/PSS (v13), IEEE 738 DLR (v14), Hybrid VSC-HVDC (v11), 3-Phase Dist (v12), CPF, Stochastic OPF, 10,000-Bus RCM, WLS, OTS, N-1-1 &amp; SCUC (Zero-CDN)</div>
     </div>
     <div class="badges" id="header-badges"></div>
   </header>
@@ -224,19 +230,49 @@ html = f"""<!DOCTYPE html>
   <section class="kpis" id="kpi-strip"></section>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="v8">1. AI-DC Microgrid+BESS &amp; GFM-VSM (v8)</button>
-    <button class="tab" data-tab="v7">2. Modal/PSS &amp; IEEE 738 DLR (v7)</button>
-    <button class="tab" data-tab="v6">3. HVDC-AC Hybrid &amp; 3-Phase Dist (v6)</button>
-    <button class="tab" data-tab="v5">4. CPF P-V Nose &amp; Stochastic OPF (v5)</button>
-    <button class="tab" data-tab="scaling">5. Continental Scaling (14–10,000 Bus)</button>
-    <button class="tab" data-tab="wls">6. WLS State Est &amp; Cyber-Defense</button>
-    <button class="tab" data-tab="ots">7. OTS Transmission Switching</button>
-    <button class="tab" data-tab="n11">8. N-1-1 Cascade Resilience</button>
-    <button class="tab" data-tab="scuc">9. 24h SCUC + Renewables + BESS</button>
-    <button class="tab" data-tab="v2suite">10. SC-AC-OPF, RK4 &amp; Microgrid</button>
+    <button class="tab active" data-tab="v9">1. IEEE 519 Harmonics &amp; Black-Start (v9)</button>
+    <button class="tab" data-tab="v8">2. AI-DC Microgrid+BESS &amp; GFM-VSM (v8)</button>
+    <button class="tab" data-tab="v7">3. Modal/PSS &amp; IEEE 738 DLR (v7)</button>
+    <button class="tab" data-tab="v6">4. HVDC-AC Hybrid &amp; 3-Phase Dist (v6)</button>
+    <button class="tab" data-tab="v5">5. CPF P-V Nose &amp; Stochastic OPF (v5)</button>
+    <button class="tab" data-tab="scaling">6. Continental Scaling (14–10,000 Bus)</button>
+    <button class="tab" data-tab="wls">7. WLS State Est &amp; Cyber-Defense</button>
+    <button class="tab" data-tab="ots">8. OTS Transmission Switching</button>
+    <button class="tab" data-tab="n11">9. N-1-1 Cascade Resilience</button>
+    <button class="tab" data-tab="scuc">10. 24h SCUC + Renewables + BESS</button>
+    <button class="tab" data-tab="v2suite">11. SC-AC-OPF, RK4 &amp; Microgrid</button>
   </nav>
 
-  <section id="tab-v8">
+  <section id="tab-v9">
+    <div class="grid-2">
+      <div class="card">
+        <h2>IEEE Std 519 Multi-Harmonic Bus THD<sub>V</sub> Profile (v17)</h2>
+        <p class="desc">IEEE-30 with 100 MW AI Data-Center 6-pulse/12-pulse nonlinear rectifiers (h &isin; {5, 7, 11, 13}). Multi-branch single-tuned LC + C-type damped shunt filters drive every bus strictly below the 5.0% IEEE 519 limit with ||Y<sub>h</sub>V<sub>h</sub> &minus; I<sub>h</sub>||<sub>&infin;</sub> &lt; 1e-13.</p>
+        <div id="chart-v17-thd"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#ef4444"></span>Unfiltered THD<sub>V</sub> (%)</span>
+          <span class="leg-item"><span class="swatch" style="background:#22c55e"></span>Filtered THD<sub>V</sub> (%)</span>
+          <span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>IEEE 519 5.0% Limit</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Cold-Load Black-Start Grid Restoration Curves (v18)</h2>
+        <p class="desc">Sequential blackout (0 MW) to 100% critical &amp; total load restoration on IEEE-14 (6 steps) &amp; IEEE-30 (8 steps). Every step independently verified for BFS connectivity, cranking-power budget, [0.90, 1.10] p.u. voltage, &le; 100% thermal, and AC Kirchhoff &lt; 1e-11 p.u.</p>
+        <div id="chart-v18-restore"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#38bdf8"></span>IEEE-30 Total Load Restored (%)</span>
+          <span class="leg-item"><span class="swatch" style="background:#22c55e"></span>IEEE-30 Critical Load Restored (%)</span>
+          <span class="leg-item"><span class="swatch" style="background:#a78bfa"></span>IEEE-14 Total Load Restored (%)</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>v17 Harmonics &amp; v18 Black-Start Frozen v9 Oracle Audit &amp; 4-Core OpenMP Sweeps</h2>
+      <div style="overflow-x:auto"><table id="tbl-v9-audit"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-v8" class="hidden">
     <div class="grid-2">
       <div class="card">
         <h2>AI Data-Center Microgrid &amp; BESS 24h Peak-Shaving Dispatch (v15)</h2>
@@ -494,7 +530,7 @@ const DATA = {data_json};
 
 // Header badges
 document.getElementById("header-badges").innerHTML = `
-  <span class="badge ok">13/13 GATES PASS (ASan+UBSan+C-ABI v8)</span>
+  <span class="badge ok">14/14 GATES PASS (ASan+UBSan+C-ABI v9)</span>
   <span class="badge ok">v1: ${{DATA.oracle_v1_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v3: ${{DATA.oracle_v3_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v4: ${{DATA.oracle_v4_sha256.slice(0,8)}}…</span>
@@ -502,6 +538,7 @@ document.getElementById("header-badges").innerHTML = `
   <span class="badge ok">v6: ${{DATA.oracle_v6_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v7: ${{DATA.oracle_v7_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v8: ${{DATA.oracle_v8_sha256.slice(0,8)}}…</span>
+  <span class="badge ok">v9: ${{DATA.oracle_v9_sha256.slice(0,8)}}…</span>
   <span class="badge info">SILICON 4T · GPU=false</span>
 `;
 
@@ -518,17 +555,24 @@ const mg8 = DATA.microgrid_bess_v15;
 const gfm8 = DATA.gfm_vsm_stability_v16;
 const mod0 = DATA.modal_stability_v13[0];
 const dlr30 = DATA.dlr_ac_opf_v14[1];
+const h9 = DATA.harmonic_thd_v17;
+const bs30 = DATA.blackstart_restoration_v18[1];
 
 document.getElementById("kpi-strip").innerHTML = `
   <div class="kpi">
-    <div class="kpi-label">v15 AI-DC Microgrid + BESS</div>
-    <div class="kpi-val" style="color:var(--green)">-${{mg8.cost_savings_pct.toFixed(1)}}% Cost / -${{mg8.peak_reduction_pct.toFixed(1)}}% Peak</div>
-    <div class="kpi-sub">100&rarr;${{mg8.opt_peak_grid_mw.toFixed(1)}} MW · PB ${{mg8.max_power_balance_err_mw.toExponential(1)}} · 64-scen ${{mg8.scenario_sweep.speedup_x.toFixed(2)}}x · v8 PASS</div>
+    <div class="kpi-label">v17 IEEE 519 Harmonics</div>
+    <div class="kpi-val" style="color:var(--green)">${{h9.max_thd_unfiltered_pct.toFixed(2)}}%&rarr;${{h9.max_thd_filtered_pct.toFixed(2)}}% THD</div>
+    <div class="kpi-sub">-${{h9.thd_reduction_pct.toFixed(1)}}% · viol ${{h9.buses_violating_unfiltered}}&rarr;${{h9.buses_violating_filtered}} · res ${{h9.max_filtered_residual_pu.toExponential(1)}} · 64-scen ${{h9.scenario_sweep.speedup_x.toFixed(2)}}x · v9 PASS</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">v16 GFM-VSM vs GFL (15% Trip)</div>
-    <div class="kpi-val" style="color:var(--accent)">${{gfm8.gfl.f_nadir_hz.toFixed(2)}} &rarr; ${{gfm8.gfm.f_nadir_hz.toFixed(2)}} Hz</div>
-    <div class="kpi-sub">RoCoF ${{gfm8.gfl.max_abs_rocof_hz_s.toFixed(2)}}&rarr;${{gfm8.gfm.max_abs_rocof_hz_s.toFixed(3)}} Hz/s · err ${{gfm8.gfm.max_f_err_hz.toExponential(1)}} · v8 PASS</div>
+    <div class="kpi-label">v18 Black-Start Restoration</div>
+    <div class="kpi-val" style="color:var(--accent)">0 &rarr; ${{bs30.total_load_mw.toFixed(1)}} MW (8/8)</div>
+    <div class="kpi-sub">IEEE-14 (6/6) &amp; IEEE-30 (8/8) · 100% crit · 0 trips · mis ${{bs30.worst_mismatch_pu.toExponential(1)}} · v9 PASS</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">v15 Microgrid+BESS &amp; v16 GFM-VSM</div>
+    <div class="kpi-val" style="color:var(--green)">-${{mg8.cost_savings_pct.toFixed(1)}}% / ${{gfm8.gfm.f_nadir_hz.toFixed(2)}} Hz</div>
+    <div class="kpi-sub">Peak -${{mg8.peak_reduction_pct.toFixed(1)}}% · GFL ${{gfm8.gfl.f_nadir_hz.toFixed(2)}}&rarr;GFM ${{gfm8.gfm.f_nadir_hz.toFixed(2)}} Hz · v8 PASS</div>
   </div>
   <div class="kpi">
     <div class="kpi-label">v13 Modal/PSS &amp; v14 IEEE 738 DLR</div>
@@ -536,24 +580,19 @@ document.getElementById("kpi-strip").innerHTML = `
     <div class="kpi-sub">DLR IEEE-30 -${{dlr30.cost_savings_pct.toFixed(1)}}% · T<sub>c</sub>=${{dlr30.max_conductor_temp_c.toFixed(1)}}&deg;C · v7 PASS</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">v11 HVDC &amp; v12 3-Phase Dist</div>
-    <div class="kpi-val" style="color:var(--accent)">${{hv.wind_delivered_mw.toFixed(0)}} MW &rarr; AI-DC</div>
-    <div class="kpi-sub">123N VUF ${{d123.vuf_before_pct.toFixed(2)}}%&rarr;${{d123.vuf_after_pct.toFixed(3)}}% (-${{d123.loss_reduction_pct.toFixed(1)}}% loss) · v6 PASS</div>
-  </div>
-  <div class="kpi">
     <div class="kpi-label">10,000-Bus RCM Solve</div>
     <div class="kpi-val" style="color:var(--amber)">${{(c10k.v2_rcm_sparse_ms/1000).toFixed(2)}} s</div>
     <div class="kpi-sub">BW ${{c10k.rcm_bandwidth_before}} &rarr; ${{c10k.rcm_bandwidth_after}} (${{c10k.rcm_bandwidth_reduction_x.toFixed(1)}}x) · mis ${{c10k.v2_max_mismatch_pu.toExponential(1)}}</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">Unified C ABI v8 + SDK</div>
-    <div class="kpi-val" style="color:var(--purple)">12 Symbols PASS</div>
-    <div class="kpi-sub">v5–v8 backwards-compat · CPF &lambda;=${{cpf30.lambda_max.toFixed(2)}} · CVaR -${{st.cvar_95_savings_pct.toFixed(1)}}%</div>
+    <div class="kpi-label">Unified C ABI v9 + SDK</div>
+    <div class="kpi-val" style="color:var(--purple)">14 Symbols PASS</div>
+    <div class="kpi-sub">v5–v9 backwards-compat · HVDC ${{hv.wind_delivered_mw.toFixed(0)}} MW · VUF ${{d123.vuf_after_pct.toFixed(3)}}%</div>
   </div>
 `;
 
 // Tabs
-const tabIds = ["v8", "v7", "v6", "v5", "scaling", "wls", "ots", "n11", "scuc", "v2suite"];
+const tabIds = ["v9", "v8", "v7", "v6", "v5", "scaling", "wls", "ots", "n11", "scuc", "v2suite"];
 document.querySelectorAll(".tab").forEach(btn => {{
   btn.addEventListener("click", () => {{
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -1370,6 +1409,108 @@ document.getElementById("tbl-cpf").innerHTML = `
   document.getElementById("chart-v16-map").innerHTML = sm;
 }})();
 
+// v9: IEEE 519 Multi-Harmonic Power Quality (v17) & Black-Start Restoration (v18)
+(() => {{
+  const h = DATA.harmonic_thd_v17;
+  const bsList = DATA.blackstart_restoration_v18;
+  const bsSw = DATA.blackstart_sweep_v18;
+
+  // 1. v17 Per-bus THD_V before vs after SVG bar chart
+  const W = 540, H = 250, padL = 42, padR = 14, padT = 18, padB = 30;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const prof = h.bus_thd_profile;
+  const maxY = Math.max(10.0, Math.ceil(h.max_thd_unfiltered_pct + 1.0));
+  const yOf = v => padT + ph * (1.0 - v / maxY);
+  let s1 = `<svg viewBox="0 0 ${{W}} ${{H}}">`;
+  for (let g = 0; g <= maxY; g += 2) {{
+    const y = yOf(g);
+    s1 += `<line x1="${{padL}}" y1="${{y}}" x2="${{W - padR}}" y2="${{y}}" stroke="#1e2a3d" stroke-width="1"/>`;
+    s1 += `<text x="${{padL - 6}}" y="${{y + 3}}" fill="#8ea0bd" font-size="9" font-family="monospace" text-anchor="end">${{g}}%</text>`;
+  }}
+  const yLim = yOf(5.0);
+  s1 += `<line x1="${{padL}}" y1="${{yLim}}" x2="${{W - padR}}" y2="${{yLim}}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>`;
+  s1 += `<text x="${{W - padR - 4}}" y="${{yLim - 4}}" fill="#f59e0b" font-size="9" font-family="monospace" text-anchor="end">IEEE 519 Limit (5.0%)</text>`;
+  const bw = pw / prof.length;
+  prof.forEach((p, i) => {{
+    const x = padL + i * bw;
+    const yu = yOf(p.thd_before_pct), yf = yOf(p.thd_after_pct);
+    const y0 = yOf(0);
+    s1 += `<rect x="${{x + 1}}" y="${{yu}}" width="${{Math.max(2, bw * 0.44)}}" height="${{Math.max(0, y0 - yu)}}" fill="#ef4444" opacity="0.82"/>`;
+    s1 += `<rect x="${{x + 1 + bw * 0.44}}" y="${{yf}}" width="${{Math.max(2, bw * 0.44)}}" height="${{Math.max(0, y0 - yf)}}" fill="#22c55e" opacity="0.92"/>`;
+    if (i % 5 === 0 || i === prof.length - 1) {{
+      s1 += `<text x="${{x + bw / 2}}" y="${{H - 10}}" fill="#8ea0bd" font-size="9" font-family="monospace" text-anchor="middle">B${{i}}</text>`;
+    }}
+  }});
+  s1 += `</svg>`;
+  document.getElementById("chart-v17-thd").innerHTML = s1;
+
+  // 2. v18 Black-Start Step-by-Step Restoration Curve SVG
+  const bs14 = bsList[0], bs30 = bsList[1];
+  const maxSteps = Math.max(bs14.num_steps, bs30.num_steps);
+  const xOf = k => padL + pw * (k / maxSteps);
+  const yPct = p => padT + ph * (1.0 - p / 100.0);
+  let s2 = `<svg viewBox="0 0 ${{W}} ${{H}}">`;
+  for (let p = 0; p <= 100; p += 20) {{
+    const y = yPct(p);
+    s2 += `<line x1="${{padL}}" y1="${{y}}" x2="${{W - padR}}" y2="${{y}}" stroke="#1e2a3d" stroke-width="1"/>`;
+    s2 += `<text x="${{padL - 6}}" y="${{y + 3}}" fill="#8ea0bd" font-size="9" font-family="monospace" text-anchor="end">${{p}}%</text>`;
+  }}
+  for (let k = 0; k <= maxSteps; ++k) {{
+    s2 += `<text x="${{xOf(k)}}" y="${{H - 10}}" fill="#8ea0bd" font-size="9" font-family="monospace" text-anchor="middle">S${{k}}</text>`;
+  }}
+  const mkPath = (steps, key) => {{
+    let pts = [`${{xOf(0).toFixed(1)}},${{yPct(0).toFixed(1)}}`];
+    steps.forEach(st => pts.push(`${{xOf(st.step).toFixed(1)}},${{yPct(st[key]).toFixed(1)}}`));
+    return pts.join(" ");
+  }};
+  s2 += `<polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="${{mkPath(bs30.steps, 'restored_load_pct')}}"/>`;
+  s2 += `<polyline fill="none" stroke="#22c55e" stroke-width="2.2" stroke-dasharray="5,3" points="${{mkPath(bs30.steps, 'restored_critical_pct')}}"/>`;
+  s2 += `<polyline fill="none" stroke="#a78bfa" stroke-width="2.0" points="${{mkPath(bs14.steps, 'restored_load_pct')}}"/>`;
+  bs30.steps.forEach(st => {{
+    s2 += `<circle cx="${{xOf(st.step)}}" cy="${{yPct(st.restored_load_pct)}}" r="3" fill="#38bdf8"/>`;
+  }});
+  bs14.steps.forEach(st => {{
+    s2 += `<circle cx="${{xOf(st.step)}}" cy="${{yPct(st.restored_load_pct)}}" r="3" fill="#a78bfa"/>`;
+  }});
+  s2 += `</svg>`;
+  document.getElementById("chart-v18-restore").innerHTML = s2;
+
+  // 3. v9 Frozen Oracle Audit Table
+  document.getElementById("tbl-v9-audit").innerHTML = `
+    <thead>
+      <tr>
+        <th>Engine / System</th><th>Key Physics Metric</th><th>Residual / Accuracy</th><th>4-Core OpenMP Sweep</th><th>Runtime</th><th>Frozen v9 Oracle</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>v17 IEEE-30 100 MW AI-DC Harmonics</strong></td>
+        <td>THD ${{h.max_thd_unfiltered_pct.toFixed(3)}}% &rarr; <strong>${{h.max_thd_filtered_pct.toFixed(3)}}%</strong> (-${{h.thd_reduction_pct.toFixed(1)}}%), viol ${{h.buses_violating_unfiltered}}&rarr;0, Q=${{h.total_filter_mvar.toFixed(1)}} MVAr</td>
+        <td>||Y<sub>h</sub>V<sub>h</sub>&minus;I<sub>h</sub>|| = ${{h.max_filtered_residual_pu.toExponential(2)}} p.u.</td>
+        <td>64 scen: ${{h.scenario_sweep.serial_ms.toFixed(1)}}&rarr;${{h.scenario_sweep.omp_ms.toFixed(1)}} ms (<strong>${{h.scenario_sweep.speedup_x.toFixed(2)}}x</strong>, 64/64 PASS)</td>
+        <td>${{h.runtime_ms.toFixed(2)}} ms</td>
+        <td class="pass">${{h.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+      </tr>
+      <tr>
+        <td><strong>v18 IEEE-14 Black-Start Restoration</strong></td>
+        <td>6/6 steps, 0 &rarr; ${{bs14.total_load_mw.toFixed(1)}} MW (100% crit), V=[${{bs14.min_v_pu.toFixed(4)}}, ${{bs14.max_v_pu.toFixed(4)}}], line ${{bs14.max_line_loading_pct.toFixed(1)}}%, 0 trips</td>
+        <td>AC mis = ${{bs14.worst_mismatch_pu.toExponential(2)}} p.u.</td>
+        <td>&mdash;</td>
+        <td>${{bs14.runtime_ms.toFixed(2)}} ms</td>
+        <td class="pass">${{bs14.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+      </tr>
+      <tr>
+        <td><strong>v18 IEEE-30 Black-Start Restoration</strong></td>
+        <td>8/8 steps, 0 &rarr; ${{bs30.total_load_mw.toFixed(1)}} MW (100% crit), V=[${{bs30.min_v_pu.toFixed(4)}}, ${{bs30.max_v_pu.toFixed(4)}}], line ${{bs30.max_line_loading_pct.toFixed(1)}}%, 0 trips</td>
+        <td>AC mis = ${{bs30.worst_mismatch_pu.toExponential(2)}} p.u.</td>
+        <td>32 scen: ${{bsSw.serial_ms.toFixed(1)}}&rarr;${{bsSw.omp_ms.toFixed(1)}} ms (<strong>${{bsSw.speedup_x.toFixed(2)}}x</strong>, 32/32 PASS)</td>
+        <td>${{bs30.runtime_ms.toFixed(2)}} ms</td>
+        <td class="pass">${{bs30.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+      </tr>
+    </tbody>
+  `;
+}})();
+
 document.getElementById("footer-receipt").innerHTML =
   `Engine: ${{DATA.engine}} | Timestamp: ${{DATA.timestamp_utc}} | measured_on_silicon=${{DATA.measured_on_silicon}} | gpu_measured=${{DATA.gpu_measured}}<br>` +
   `Frozen v1 Oracle SHA-256: ${{DATA.oracle_v1_sha256}}<br>` +
@@ -1379,6 +1520,7 @@ document.getElementById("footer-receipt").innerHTML =
   `Frozen v6 Oracle SHA-256: ${{DATA.oracle_v6_sha256}}<br>` +
   `Frozen v7 Oracle SHA-256: ${{DATA.oracle_v7_sha256}}<br>` +
   `Frozen v8 Oracle SHA-256: ${{DATA.oracle_v8_sha256}}<br>` +
+  `Frozen v9 Oracle SHA-256: ${{DATA.oracle_v9_sha256}}<br>` +
   `Signed Receipt SHA-256:   ${{DATA.receipt_sha256}}`;
 </script>
 </body>
@@ -1387,6 +1529,6 @@ document.getElementById("footer-receipt").innerHTML =
 
 out_path = ROOT / "site/index.html"
 out_path.write_text(html)
-print(f"[PASS] Generated Zero-CDN v8.0.0 dashboard: {out_path} ({len(html)} bytes)")
+print(f"[PASS] Generated Zero-CDN v9.0.0 dashboard: {out_path} ({len(html)} bytes)")
 
 

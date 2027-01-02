@@ -2,11 +2,11 @@
 #define NORTHSTAR_GRID_CABI_H
 
 /* ============================================================================
- * NorthStar-Grid v8.0.0 — Stable Backwards-Compatible C ABI Header
- * (libnorthstar_grid.so, ABI v8 — 100% backwards compatible with v5, v6 & v7)
+ * NorthStar-Grid v9.0.0 — Stable Backwards-Compatible C ABI Header
+ * (libnorthstar_grid.so, ABI v9 — 100% backwards compatible with v5, v6, v7 & v8)
  * Pure C99/C11 interface for Python ctypes, Rust FFI, Go cgo, Julia, C#.
  * Every solver entrypoint independently verifies its output against the
- * frozen external FP64 physics oracles (v1, v4, v5, v6, v7, v8) before returning.
+ * frozen external FP64 physics oracles (v1, v4, v5, v6, v7, v8, v9) before returning.
  * ============================================================================ */
 
 #include <stdint.h>
@@ -21,7 +21,7 @@ extern "C" {
 #define NS_GRID_API
 #endif
 
-#define NS_GRID_ABI_VERSION 8
+#define NS_GRID_ABI_VERSION 9
 #define NS_GRID_OK 0
 #define NS_GRID_ERR_NULL_ARG -1
 #define NS_GRID_ERR_SOLVE_FAILED -2
@@ -174,6 +174,42 @@ typedef struct ns_gfm_vsm_result_t {
     double runtime_ms;                /* Wall-clock GFL + GFM-VSM simulation runtime (ms) */
 } ns_gfm_vsm_result_t;
 
+typedef struct ns_harmonic_thd_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v9 oracle_v9::verify_harmonic_thd passed */
+    int32_t buses;                    /* Number of AC buses (30) */
+    int32_t num_harmonics;            /* Number of harmonic orders analyzed (4: 5,7,11,13) */
+    int32_t num_filters;              /* Total shunt harmonic filter branches installed */
+    int32_t buses_violating_before;   /* Buses exceeding 5.0% IEEE 519 THD before filtering */
+    int32_t buses_violating_after;    /* Buses exceeding 5.0% IEEE 519 THD after filtering (0) */
+    int32_t worst_bus_before;         /* 0-based worst-THD bus before filtering */
+    int32_t worst_bus_after;          /* 0-based worst-THD bus after filtering */
+    double max_thd_before_pct;        /* Unfiltered worst-bus THD_V (%) */
+    double max_thd_after_pct;         /* Filtered worst-bus THD_V (%) */
+    double thd_reduction_pct;         /* Relative worst-bus THD reduction (%) */
+    double total_filter_mvar;         /* Total installed shunt filter MVAr */
+    double max_unfiltered_res_pu;     /* Max ||Y_h V_h - I_h||_inf unfiltered (p.u.) */
+    double max_filtered_res_pu;       /* Max ||Y_h V_h - I_h||_inf filtered (p.u.) */
+    double fundamental_pf_mis_pu;     /* Fundamental AC PF Kirchhoff mismatch (p.u.) */
+    double runtime_ms;                /* Wall-clock harmonic optimization runtime (ms) */
+} ns_harmonic_thd_result_t;
+
+typedef struct ns_blackstart_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v9 oracle_v9::verify_blackstart_restoration passed */
+    int32_t buses;                    /* Number of grid buses (14 or 30) */
+    int32_t num_steps;                /* Number of sequential energization steps (6 or 8) */
+    int32_t steps_passed;             /* Steps passing all AC/connectivity/cranking checks */
+    int32_t total_trips;              /* Number of de-energization trips (must be 0) */
+    double total_load_mw;             /* Total system load restored (MW) */
+    double total_critical_mw;         /* Total critical priority load restored (MW) */
+    double final_critical_pct;        /* Final % of critical load restored (100.0) */
+    double final_total_pct;           /* Final % of total load restored (100.0) */
+    double worst_mismatch_pu;         /* Worst AC Kirchhoff mismatch across all steps (p.u.) */
+    double min_v_pu;                  /* Minimum energized bus voltage across all steps (p.u.) */
+    double max_v_pu;                  /* Maximum energized bus voltage across all steps (p.u.) */
+    double max_line_loading_pct;      /* Peak branch thermal loading across all steps (%) */
+    double runtime_ms;                /* Wall-clock restoration planning runtime (ms) */
+} ns_blackstart_result_t;
+
 /* v5.0.0 symbols (100% preserved) */
 NS_GRID_API const char* ns_grid_version(void);
 NS_GRID_API int32_t ns_grid_abi_version(void);
@@ -192,9 +228,14 @@ NS_GRID_API int32_t ns_grid_3phase_rebalance_123(ns_3phase_result_t* out);
 NS_GRID_API int32_t ns_grid_modal_pss_kundur(ns_modal_result_t* out);
 NS_GRID_API int32_t ns_grid_dlr_opf_ieee30(ns_dlr_opf_result_t* out);
 
-/* v8.0.0 symbols */
+/* v8.0.0 symbols (100% preserved) */
 NS_GRID_API int32_t ns_grid_microgrid_bess_100mw(ns_microgrid_bess_result_t* out);
 NS_GRID_API int32_t ns_grid_gfm_vsm_stability(ns_gfm_vsm_result_t* out);
+
+/* v9.0.0 symbols */
+NS_GRID_API int32_t ns_grid_harmonic_thd_ieee30(ns_harmonic_thd_result_t* out);
+NS_GRID_API int32_t ns_grid_blackstart_restore(int32_t ieee_buses,
+                                               ns_blackstart_result_t* out);
 
 #ifdef __cplusplus
 }

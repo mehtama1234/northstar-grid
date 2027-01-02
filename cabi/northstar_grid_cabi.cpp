@@ -1,5 +1,5 @@
 // ============================================================================
-// NorthStar-Grid v8.0.0 — C ABI Implementation (libnorthstar_grid.so)
+// NorthStar-Grid v9.0.0 — C ABI Implementation (libnorthstar_grid.so)
 // Compiled with:
 //   g++ -O3 -march=native -mavx2 -mfma -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror
 //       cabi/northstar_grid_cabi.cpp -o lib/libnorthstar_grid.so
@@ -14,6 +14,7 @@
 #include "../oracle/grid_v6_oracle.hpp"
 #include "../oracle/grid_v7_oracle.hpp"
 #include "../oracle/grid_v8_oracle.hpp"
+#include "../oracle/grid_v9_oracle.hpp"
 #include "../solvers/v2_rcm_sparse_pf.hpp"
 #include "../solvers/v7_wls_state_estimation.hpp"
 #include "../solvers/v9_continuation_pf.hpp"
@@ -23,6 +24,8 @@
 #include "../solvers/v14_ieee738_dlr_opf.hpp"
 #include "../solvers/v15_microgrid_bess.hpp"
 #include "../solvers/v16_gfm_vsm_stability.hpp"
+#include "../solvers/v17_harmonic_thd_filter.hpp"
+#include "../solvers/v18_blackstart_restoration.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -75,7 +78,7 @@ int32_t solve_grid_pf_rcm(const northstar::Grid& grid, ns_pf_result_t* out) {
 extern "C" {
 
 NS_GRID_API const char* ns_grid_version(void) {
-    return "8.0.0";
+    return "9.0.0";
 }
 
 NS_GRID_API int32_t ns_grid_abi_version(void) {
@@ -325,6 +328,77 @@ NS_GRID_API int32_t ns_grid_gfm_vsm_stability(ns_gfm_vsm_result_t* out) {
         out->runtime_ms = study.total_runtime_ms;
 
         return comp.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_harmonic_thd_ieee30(ns_harmonic_thd_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto prob = northstar::solvers::make_ieee30_ai_dc_harmonic_problem();
+        const auto sol = northstar::solvers::solve_v17_harmonic_thd_filter(prob);
+        const auto rep = northstar::oracle_v9::verify_harmonic_thd(prob, sol);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->buses = static_cast<int32_t>(prob.base_grid.buses.size());
+        out->num_harmonics = static_cast<int32_t>(prob.harmonic_orders.size());
+        out->num_filters = static_cast<int32_t>(sol.filters.size());
+        out->buses_violating_before = rep.buses_violating_unfiltered;
+        out->buses_violating_after = rep.buses_violating_filtered;
+        out->worst_bus_before = rep.worst_bus_unfiltered;
+        out->worst_bus_after = rep.worst_bus_filtered;
+        out->max_thd_before_pct = rep.verified_max_thd_unfiltered_pct;
+        out->max_thd_after_pct = rep.verified_max_thd_filtered_pct;
+        out->thd_reduction_pct = rep.thd_reduction_pct;
+        out->total_filter_mvar = rep.verified_total_filter_mvar;
+        out->max_unfiltered_res_pu = rep.max_unfiltered_residual_pu;
+        out->max_filtered_res_pu = rep.max_filtered_residual_pu;
+        out->fundamental_pf_mis_pu = rep.fundamental_pf_mismatch_pu;
+        out->runtime_ms = sol.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_blackstart_restore(int32_t ieee_buses,
+                                               ns_blackstart_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        northstar::BlackStartProblem prob;
+        int steps = 8;
+        if (ieee_buses == 14) {
+            prob = northstar::solvers::make_ieee14_blackstart_problem();
+            steps = 6;
+        } else if (ieee_buses == 30) {
+            prob = northstar::solvers::make_ieee30_blackstart_problem();
+            steps = 8;
+        } else {
+            return NS_GRID_ERR_SOLVE_FAILED;
+        }
+        const auto plan = northstar::solvers::solve_v18_blackstart_restoration(prob, steps);
+        const auto rep = northstar::oracle_v9::verify_blackstart_restoration(prob, plan);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->buses = static_cast<int32_t>(prob.base_grid.buses.size());
+        out->num_steps = rep.num_steps;
+        out->steps_passed = rep.steps_passed;
+        out->total_trips = rep.total_trips;
+        out->total_load_mw = rep.total_load_mw;
+        out->total_critical_mw = rep.total_critical_mw;
+        out->final_critical_pct = rep.final_restored_critical_pct;
+        out->final_total_pct = rep.final_restored_total_pct;
+        out->worst_mismatch_pu = rep.worst_mismatch_pu;
+        out->min_v_pu = rep.min_v_pu_across_steps;
+        out->max_v_pu = rep.max_v_pu_across_steps;
+        out->max_line_loading_pct = rep.max_line_loading_pct;
+        out->runtime_ms = plan.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
     } catch (...) {
         return NS_GRID_ERR_EXCEPTION;
     }
