@@ -2,11 +2,11 @@
 #define NORTHSTAR_GRID_CABI_H
 
 /* ============================================================================
- * NorthStar-Grid v7.0.0 — Stable Backwards-Compatible C ABI Header
- * (libnorthstar_grid.so, ABI v7 — 100% backwards compatible with v5 & v6)
+ * NorthStar-Grid v8.0.0 — Stable Backwards-Compatible C ABI Header
+ * (libnorthstar_grid.so, ABI v8 — 100% backwards compatible with v5, v6 & v7)
  * Pure C99/C11 interface for Python ctypes, Rust FFI, Go cgo, Julia, C#.
  * Every solver entrypoint independently verifies its output against the
- * frozen external FP64 physics oracles (v1, v4, v5, v6, v7) before returning.
+ * frozen external FP64 physics oracles (v1, v4, v5, v6, v7, v8) before returning.
  * ============================================================================ */
 
 #include <stdint.h>
@@ -21,7 +21,7 @@ extern "C" {
 #define NS_GRID_API
 #endif
 
-#define NS_GRID_ABI_VERSION 7
+#define NS_GRID_ABI_VERSION 8
 #define NS_GRID_OK 0
 #define NS_GRID_ERR_NULL_ARG -1
 #define NS_GRID_ERR_SOLVE_FAILED -2
@@ -142,6 +142,38 @@ typedef struct ns_dlr_opf_result_t {
     double runtime_ms;          /* Wall-clock DLR AC-OPF runtime (ms) */
 } ns_dlr_opf_result_t;
 
+typedef struct ns_microgrid_bess_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v8 oracle_v8::verify_microgrid_bess passed */
+    int32_t horizon_hours;            /* Dispatch horizon (24) */
+    double naive_total_cost_usd;      /* Naive grid-only daily energy + demand cost ($) */
+    double opt_total_cost_usd;        /* Optimized daily energy + demand cost ($) */
+    double opt_energy_cost_usd;       /* Optimized daily energy + gas + BESS cost ($) */
+    double opt_demand_cost_usd;       /* Optimized prorated daily peak demand charge ($) */
+    double cost_savings_pct;          /* Relative daily cost savings vs naive (%) */
+    double naive_peak_grid_mw;        /* Naive grid-only peak import (MW) */
+    double opt_peak_grid_mw;          /* Optimized peak grid import (MW) */
+    double peak_reduction_pct;        /* Relative peak grid reduction vs naive (%) */
+    double max_power_balance_err_mw;  /* Frozen v8 oracle max nodal power balance err (MW) */
+    double max_soc_err_mwh;           /* Frozen v8 oracle max BESS SoC recurrence err (MWh) */
+    double end_soc_mwh;               /* End-of-day BESS SoC E(24) (MWh) */
+    double runtime_ms;                /* Wall-clock optimizer runtime (ms) */
+} ns_microgrid_bess_result_t;
+
+typedef struct ns_gfm_vsm_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v8 oracle_v8::verify_gfm_vs_gfl passed */
+    int32_t gfl_violates_nadir;       /* 1 if pure GFL collapses below 59.20 Hz */
+    int32_t gfm_meets_grid_code;      /* 1 if GFM-VSM holds >= 59.50 Hz & |RoCoF| <= 1.0 Hz/s */
+    int32_t num_samples;              /* Trajectory sample count (1001 for 10s @ 10ms) */
+    double gfl_nadir_hz;              /* Pure GFL frequency nadir (Hz) */
+    double gfl_max_rocof_hz_s;        /* Pure GFL peak |RoCoF| (Hz/s) */
+    double gfl_final_hz;              /* Pure GFL t=10s frequency (Hz) */
+    double gfm_nadir_hz;              /* GFM-VSM frequency nadir (Hz) */
+    double gfm_max_rocof_hz_s;        /* GFM-VSM peak |RoCoF| (Hz/s) */
+    double gfm_final_hz;              /* GFM-VSM t=10s frequency (Hz) */
+    double max_traj_err_hz;           /* Max trajectory error vs fine-step frozen v8 oracle (Hz) */
+    double runtime_ms;                /* Wall-clock GFL + GFM-VSM simulation runtime (ms) */
+} ns_gfm_vsm_result_t;
+
 /* v5.0.0 symbols (100% preserved) */
 NS_GRID_API const char* ns_grid_version(void);
 NS_GRID_API int32_t ns_grid_abi_version(void);
@@ -156,9 +188,13 @@ NS_GRID_API int32_t ns_grid_wls_cyber_check_ieee30(double attack_sigma,
 NS_GRID_API int32_t ns_grid_hvdc_hybrid_ieee30(ns_hvdc_result_t* out);
 NS_GRID_API int32_t ns_grid_3phase_rebalance_123(ns_3phase_result_t* out);
 
-/* v7.0.0 symbols */
+/* v7.0.0 symbols (100% preserved) */
 NS_GRID_API int32_t ns_grid_modal_pss_kundur(ns_modal_result_t* out);
 NS_GRID_API int32_t ns_grid_dlr_opf_ieee30(ns_dlr_opf_result_t* out);
+
+/* v8.0.0 symbols */
+NS_GRID_API int32_t ns_grid_microgrid_bess_100mw(ns_microgrid_bess_result_t* out);
+NS_GRID_API int32_t ns_grid_gfm_vsm_stability(ns_gfm_vsm_result_t* out);
 
 #ifdef __cplusplus
 }

@@ -1,7 +1,7 @@
 """
-NorthStar-Grid v7.0.0 — Zero-Dependency Python ctypes SDK
-Wraps lib/libnorthstar_grid.so with exact C ABI v7 struct bindings
-(100% backwards-compatible with all v5 & v6 symbols).
+NorthStar-Grid v8.0.0 — Zero-Dependency Python ctypes SDK
+Wraps lib/libnorthstar_grid.so with exact C ABI v8 struct bindings
+(100% backwards-compatible with all v5, v6 & v7 symbols).
 """
 
 from __future__ import annotations
@@ -141,6 +141,42 @@ class _NSDLROPFResult(ctypes.Structure):
     ]
 
 
+class _NSMicrogridBessResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("horizon_hours", ctypes.c_int32),
+        ("naive_total_cost_usd", ctypes.c_double),
+        ("opt_total_cost_usd", ctypes.c_double),
+        ("opt_energy_cost_usd", ctypes.c_double),
+        ("opt_demand_cost_usd", ctypes.c_double),
+        ("cost_savings_pct", ctypes.c_double),
+        ("naive_peak_grid_mw", ctypes.c_double),
+        ("opt_peak_grid_mw", ctypes.c_double),
+        ("peak_reduction_pct", ctypes.c_double),
+        ("max_power_balance_err_mw", ctypes.c_double),
+        ("max_soc_err_mwh", ctypes.c_double),
+        ("end_soc_mwh", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSGfmVsmResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("gfl_violates_nadir", ctypes.c_int32),
+        ("gfm_meets_grid_code", ctypes.c_int32),
+        ("num_samples", ctypes.c_int32),
+        ("gfl_nadir_hz", ctypes.c_double),
+        ("gfl_max_rocof_hz_s", ctypes.c_double),
+        ("gfl_final_hz", ctypes.c_double),
+        ("gfm_nadir_hz", ctypes.c_double),
+        ("gfm_max_rocof_hz_s", ctypes.c_double),
+        ("gfm_final_hz", ctypes.c_double),
+        ("max_traj_err_hz", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
 @dataclass(frozen=True)
 class PowerFlowResult:
     converged: bool
@@ -262,6 +298,40 @@ class DLROPFResult:
     runtime_ms: float
 
 
+@dataclass(frozen=True)
+class MicrogridBessResult:
+    oracle_ok: bool
+    horizon_hours: int
+    naive_total_cost_usd: float
+    opt_total_cost_usd: float
+    opt_energy_cost_usd: float
+    opt_demand_cost_usd: float
+    cost_savings_pct: float
+    naive_peak_grid_mw: float
+    opt_peak_grid_mw: float
+    peak_reduction_pct: float
+    max_power_balance_err_mw: float
+    max_soc_err_mwh: float
+    end_soc_mwh: float
+    runtime_ms: float
+
+
+@dataclass(frozen=True)
+class GfmVsmResult:
+    oracle_ok: bool
+    gfl_violates_nadir: bool
+    gfm_meets_grid_code: bool
+    num_samples: int
+    gfl_nadir_hz: float
+    gfl_max_rocof_hz_s: float
+    gfl_final_hz: float
+    gfm_nadir_hz: float
+    gfm_max_rocof_hz_s: float
+    gfm_final_hz: float
+    max_traj_err_hz: float
+    runtime_ms: float
+
+
 def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
     if lib_path:
         p = pathlib.Path(lib_path)
@@ -324,6 +394,14 @@ class NorthStarGrid:
 
         self._lib.ns_grid_dlr_opf_ieee30.argtypes = [ctypes.POINTER(_NSDLROPFResult)]
         self._lib.ns_grid_dlr_opf_ieee30.restype = ctypes.c_int32
+
+        self._lib.ns_grid_microgrid_bess_100mw.argtypes = [
+            ctypes.POINTER(_NSMicrogridBessResult)
+        ]
+        self._lib.ns_grid_microgrid_bess_100mw.restype = ctypes.c_int32
+
+        self._lib.ns_grid_gfm_vsm_stability.argtypes = [ctypes.POINTER(_NSGfmVsmResult)]
+        self._lib.ns_grid_gfm_vsm_stability.restype = ctypes.c_int32
 
     def version(self) -> str:
         raw = self._lib.ns_grid_version()
@@ -494,6 +572,48 @@ class NorthStarGrid:
             runtime_ms=float(out.runtime_ms),
         )
 
+    def microgrid_bess_100mw(self) -> MicrogridBessResult:
+        out = _NSMicrogridBessResult()
+        rc = self._lib.ns_grid_microgrid_bess_100mw(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_microgrid_bess_100mw failed with code {rc}")
+        return MicrogridBessResult(
+            oracle_ok=bool(out.oracle_ok),
+            horizon_hours=int(out.horizon_hours),
+            naive_total_cost_usd=float(out.naive_total_cost_usd),
+            opt_total_cost_usd=float(out.opt_total_cost_usd),
+            opt_energy_cost_usd=float(out.opt_energy_cost_usd),
+            opt_demand_cost_usd=float(out.opt_demand_cost_usd),
+            cost_savings_pct=float(out.cost_savings_pct),
+            naive_peak_grid_mw=float(out.naive_peak_grid_mw),
+            opt_peak_grid_mw=float(out.opt_peak_grid_mw),
+            peak_reduction_pct=float(out.peak_reduction_pct),
+            max_power_balance_err_mw=float(out.max_power_balance_err_mw),
+            max_soc_err_mwh=float(out.max_soc_err_mwh),
+            end_soc_mwh=float(out.end_soc_mwh),
+            runtime_ms=float(out.runtime_ms),
+        )
+
+    def gfm_vsm_stability(self) -> GfmVsmResult:
+        out = _NSGfmVsmResult()
+        rc = self._lib.ns_grid_gfm_vsm_stability(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_gfm_vsm_stability failed with code {rc}")
+        return GfmVsmResult(
+            oracle_ok=bool(out.oracle_ok),
+            gfl_violates_nadir=bool(out.gfl_violates_nadir),
+            gfm_meets_grid_code=bool(out.gfm_meets_grid_code),
+            num_samples=int(out.num_samples),
+            gfl_nadir_hz=float(out.gfl_nadir_hz),
+            gfl_max_rocof_hz_s=float(out.gfl_max_rocof_hz_s),
+            gfl_final_hz=float(out.gfl_final_hz),
+            gfm_nadir_hz=float(out.gfm_nadir_hz),
+            gfm_max_rocof_hz_s=float(out.gfm_max_rocof_hz_s),
+            gfm_final_hz=float(out.gfm_final_hz),
+            max_traj_err_hz=float(out.max_traj_err_hz),
+            runtime_ms=float(out.runtime_ms),
+        )
+
 
 __all__ = [
     "NorthStarGrid",
@@ -504,4 +624,6 @@ __all__ = [
     "ThreePhaseRebalanceResult",
     "ModalStabilityResult",
     "DLROPFResult",
+    "MicrogridBessResult",
+    "GfmVsmResult",
 ]

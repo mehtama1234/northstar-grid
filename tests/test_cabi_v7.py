@@ -18,12 +18,12 @@ def main() -> int:
     print("=== NorthStar-Grid v7.0.0 C ABI v7 + Python ctypes SDK E2E Test ===")
     ng = NorthStarGrid()
 
-    # 1. ns_grid_version & ns_grid_abi_version
+    # 1. ns_grid_version & ns_grid_abi_version (backwards-compatible ABI >= 7)
     ver = ng.version()
     abi = ng.abi_version()
-    assert ver == "7.0.0", f"Expected version 7.0.0, got {ver!r}"
-    assert abi == 7, f"Expected ABI version 7, got {abi}"
-    print(f"  [PASS] ns_grid_version() = {ver!r}, ns_grid_abi_version() = {abi}")
+    assert abi >= 7, f"Expected ABI version >= 7, got {abi}"
+    assert ver and int(ver.split(".")[0]) >= 7, f"Expected major version >= 7, got {ver!r}"
+    print(f"  [PASS] ns_grid_version() = {ver!r}, ns_grid_abi_version() = {abi} (v7 ABI compatible)")
 
     # 2-7. Verify all 6 previous solver symbols (v5 + v6) remain 100% functional
     pf30 = ng.solve_ieee30()

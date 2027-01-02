@@ -11,8 +11,8 @@
     "buses": 10000,
     "branches": 14799,
     "generators": 500,
-    "v2_rcm_sparse_ms": 1506.244594,
-    "oracle_verify_ms": 3818.975646,
+    "v2_rcm_sparse_ms": 1456.797647,
+    "oracle_verify_ms": 8840.242526,
     "rcm_bandwidth_before": 1989,
     "rcm_bandwidth_after": 26,
     "rcm_bandwidth_reduction_x": 76.500000,
@@ -55,7 +55,7 @@
       "attack_detected": true,
       "exact_meter_localized": true,
       "defense_oracle_ok": true,
-      "runtime_ms": 2.567986
+      "runtime_ms": 2.634173
     },
     {
       "grid": "IEEE-118",
@@ -85,7 +85,7 @@
       "attack_detected": true,
       "exact_meter_localized": true,
       "defense_oracle_ok": true,
-      "runtime_ms": 151.919207
+      "runtime_ms": 156.290071
     }
   ],
   "ots_switching": [
@@ -107,7 +107,7 @@
       "topology_connected": true,
       "base_oracle_ok": true,
       "ots_oracle_ok": true,
-      "runtime_ms": 183.939735
+      "runtime_ms": 213.488306
     },
     {
       "grid": "IEEE-30-OTS",
@@ -127,7 +127,7 @@
       "topology_connected": true,
       "base_oracle_ok": true,
       "ots_oracle_ok": true,
-      "runtime_ms": 933.365079
+      "runtime_ms": 1214.712811
     }
   ]
 }

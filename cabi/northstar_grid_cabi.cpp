@@ -1,5 +1,5 @@
 // ============================================================================
-// NorthStar-Grid v7.0.0 — C ABI Implementation (libnorthstar_grid.so)
+// NorthStar-Grid v8.0.0 — C ABI Implementation (libnorthstar_grid.so)
 // Compiled with:
 //   g++ -O3 -march=native -mavx2 -mfma -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror
 //       cabi/northstar_grid_cabi.cpp -o lib/libnorthstar_grid.so
@@ -13,6 +13,7 @@
 #include "../oracle/grid_v5_oracle.hpp"
 #include "../oracle/grid_v6_oracle.hpp"
 #include "../oracle/grid_v7_oracle.hpp"
+#include "../oracle/grid_v8_oracle.hpp"
 #include "../solvers/v2_rcm_sparse_pf.hpp"
 #include "../solvers/v7_wls_state_estimation.hpp"
 #include "../solvers/v9_continuation_pf.hpp"
@@ -20,6 +21,8 @@
 #include "../solvers/v12_three_phase_dist.hpp"
 #include "../solvers/v13_modal_stability.hpp"
 #include "../solvers/v14_ieee738_dlr_opf.hpp"
+#include "../solvers/v15_microgrid_bess.hpp"
+#include "../solvers/v16_gfm_vsm_stability.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -72,7 +75,7 @@ int32_t solve_grid_pf_rcm(const northstar::Grid& grid, ns_pf_result_t* out) {
 extern "C" {
 
 NS_GRID_API const char* ns_grid_version(void) {
-    return "7.0.0";
+    return "8.0.0";
 }
 
 NS_GRID_API int32_t ns_grid_abi_version(void) {
@@ -266,6 +269,62 @@ NS_GRID_API int32_t ns_grid_dlr_opf_ieee30(ns_dlr_opf_result_t* out) {
         out->runtime_ms = sol.runtime_ms;
 
         return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_microgrid_bess_100mw(ns_microgrid_bess_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto prob = northstar::solvers::make_ai_dc_100mw_microgrid();
+        const auto sol = northstar::solvers::solve_v15_microgrid_bess(prob);
+        const auto rep = northstar::oracle_v8::verify_microgrid_bess(prob, sol);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->horizon_hours = prob.horizon_hours;
+        out->naive_total_cost_usd = rep.naive_total_cost_usd;
+        out->opt_total_cost_usd = rep.verified_total_cost_usd;
+        out->opt_energy_cost_usd = rep.verified_energy_cost_usd;
+        out->opt_demand_cost_usd = rep.verified_demand_cost_usd;
+        out->cost_savings_pct = rep.cost_savings_pct;
+        out->naive_peak_grid_mw = rep.naive_peak_grid_mw;
+        out->opt_peak_grid_mw = rep.verified_peak_grid_mw;
+        out->peak_reduction_pct = rep.peak_reduction_pct;
+        out->max_power_balance_err_mw = rep.max_power_balance_err_mw;
+        out->max_soc_err_mwh = rep.max_soc_err_mwh;
+        out->end_soc_mwh = rep.end_soc_mwh;
+        out->runtime_ms = sol.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_gfm_vsm_stability(ns_gfm_vsm_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto study = northstar::solvers::run_v16_gfm_vs_gfl_study();
+        const auto& comp = study.oracle_report;
+
+        out->oracle_ok = comp.all_ok ? 1 : 0;
+        out->gfl_violates_nadir = comp.gfl_violates_nadir ? 1 : 0;
+        out->gfm_meets_grid_code = comp.gfm_meets_grid_code ? 1 : 0;
+        out->num_samples = static_cast<int32_t>(study.traj_gfm.t_s.size());
+        out->gfl_nadir_hz = comp.gfl_report.verified_f_nadir_hz;
+        out->gfl_max_rocof_hz_s = comp.gfl_report.verified_max_abs_rocof_hz_s;
+        out->gfl_final_hz = comp.gfl_report.verified_f_final_hz;
+        out->gfm_nadir_hz = comp.gfm_report.verified_f_nadir_hz;
+        out->gfm_max_rocof_hz_s = comp.gfm_report.verified_max_abs_rocof_hz_s;
+        out->gfm_final_hz = comp.gfm_report.verified_f_final_hz;
+        out->max_traj_err_hz = std::max(comp.gfl_report.max_f_err_hz,
+                                        comp.gfm_report.max_f_err_hz);
+        out->runtime_ms = study.total_runtime_ms;
+
+        return comp.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
     } catch (...) {
         return NS_GRID_ERR_EXCEPTION;
     }
