@@ -26,7 +26,7 @@
       "max_lmp_oracle_err": 7.1054273576e-15,
       "max_kkt_stationarity_err": 1.66977542904e-13,
       "max_comp_slack_err": 3.12563613251e-14,
-      "runtime_ms": 2.553644,
+      "runtime_ms": 2.369444,
       "bus_lmp_profile": [
         {"bus": 0, "lmp": 22.1513654482, "energy": 22.1513654482, "congestion": 0, "loss": 0, "pd_mw": 0},
         {"bus": 1, "lmp": 22.1219434188, "energy": 22.1513654482, "congestion": -6.77068940535e-05, "loss": -0.0293543225267, "pd_mw": 21.7},
@@ -65,7 +65,7 @@
       "max_lmp_oracle_err": 1.06581410364e-14,
       "max_kkt_stationarity_err": 1.7763568394e-13,
       "max_comp_slack_err": 5.84474458944e-14,
-      "runtime_ms": 5.788051,
+      "runtime_ms": 5.452167,
       "bus_lmp_profile": [
         {"bus": 0, "lmp": 20.9739807692, "energy": 20.9739807692, "congestion": 0, "loss": 0, "pd_mw": 0},
         {"bus": 1, "lmp": 20.9153287023, "energy": 20.9739807692, "congestion": -0.0265655980871, "loss": -0.0320864688234, "pd_mw": 21.7},
@@ -103,9 +103,9 @@
   "lmp_sweep_v19": {
     "num_levels": 64,
     "levels_oracle_passed": 64,
-    "serial_ms": 366.466642,
-    "omp_ms": 139.5158315,
-    "speedup_x": 2.62670292009,
+    "serial_ms": 351.2320605,
+    "omp_ms": 147.8168045,
+    "speedup_x": 2.37613079033,
     "max_lmp_diff": 0,
     "min_avg_lmp": 21.1862992615,
     "max_avg_lmp": 21.9867882981,
@@ -130,7 +130,7 @@
       "max_abc_i_err_pu": 0,
       "max_abc_v_err_pu": 0,
       "max_bolted_boundary_err_pu": 9.15513359704e-16,
-      "runtime_ms": 0.040776,
+      "runtime_ms": 0.063156,
       "bus_fault_profile": [
         {"bus": 0, "i_3ph_ka": 6.96745680851, "i_slg_ka": 6.45366244186, "i_ll_ka": 5.9014562424, "i_dlg_ka": 6.97335794717, "breaker_ka": 31.5, "duty_pct": 22.1376442767, "margin_ka": 24.5266420528},
         {"bus": 1, "i_3ph_ka": 8.15413631666, "i_slg_ka": 7.55543274149, "i_ll_ka": 6.90011510739, "i_dlg_ka": 8.17421596777, "breaker_ka": 31.5, "duty_pct": 25.9498919612, "margin_ka": 23.3257840322},
@@ -166,7 +166,7 @@
       "max_abc_i_err_pu": 0,
       "max_abc_v_err_pu": 0,
       "max_bolted_boundary_err_pu": 2.70128920579e-15,
-      "runtime_ms": 0.203989,
+      "runtime_ms": 0.156513,
       "bus_fault_profile": [
         {"bus": 0, "i_3ph_ka": 7.36059240068, "i_slg_ka": 6.72219674817, "i_ll_ka": 6.24115538952, "i_dlg_ka": 7.30268959696, "breaker_ka": 31.5, "duty_pct": 23.3669600021, "margin_ka": 24.1394075993},
         {"bus": 1, "i_3ph_ka": 8.79642178012, "i_slg_ka": 7.99163849231, "i_ll_ka": 7.45096090791, "i_dlg_ka": 8.72220389581, "breaker_ka": 31.5, "duty_pct": 27.9251485083, "margin_ka": 22.7035782199},
@@ -206,9 +206,9 @@
     "faults_per_topology": 120,
     "total_faults": 7680,
     "topologies_oracle_passed": 64,
-    "serial_ms": 9.198614,
-    "omp_ms": 5.5359195,
-    "speedup_x": 1.66162351169,
+    "serial_ms": 9.22682425,
+    "omp_ms": 5.20469025,
+    "speedup_x": 1.77279027316,
     "max_ka_diff": 0,
     "min_sys_max_ka": 7.79834126643,
     "max_sys_max_ka": 8.79642178012

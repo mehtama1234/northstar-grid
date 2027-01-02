@@ -1,7 +1,7 @@
 """
-NorthStar-Grid v9.0.0 — Zero-Dependency Python ctypes SDK
-Wraps lib/libnorthstar_grid.so with exact C ABI v9 struct bindings
-(100% backwards-compatible with all v5, v6, v7 & v8 symbols).
+NorthStar-Grid v11.0.0 — Zero-Dependency Python ctypes SDK
+Wraps lib/libnorthstar_grid.so with exact C ABI v11 struct bindings
+(100% backwards-compatible with all v5..v10 symbols).
 """
 
 from __future__ import annotations
@@ -258,6 +258,46 @@ class _NSShortCircuitResult(ctypes.Structure):
     ]
 
 
+class _NSVoltageCollapseVarResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("weakest_bus", ctypes.c_int32),
+        ("var_buses_used", ctypes.c_int32),
+        ("base_lambda_max", ctypes.c_double),
+        ("comp_lambda_max", ctypes.c_double),
+        ("base_margin_mw", ctypes.c_double),
+        ("comp_margin_mw", ctypes.c_double),
+        ("margin_uplift_pct", ctypes.c_double),
+        ("total_var_mvar", ctypes.c_double),
+        ("weakest_v_base_pu", ctypes.c_double),
+        ("sigma_min_base", ctypes.c_double),
+        ("sigma_min_nose", ctypes.c_double),
+        ("det_ratio_nose_over_base", ctypes.c_double),
+        ("max_kirchhoff_mismatch_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSMultiAreaAgcResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("num_areas", ctypes.c_int32),
+        ("nerc_bal001_ok", ctypes.c_int32),
+        ("_pad", ctypes.c_int32),
+        ("load_step_mw", ctypes.c_double),
+        ("droop_nadir_hz", ctypes.c_double),
+        ("droop_ss_freq_err_hz", ctypes.c_double),
+        ("droop_ss_tie_mw", ctypes.c_double),
+        ("agc_nadir_hz", ctypes.c_double),
+        ("agc_ss_freq_err_hz", ctypes.c_double),
+        ("agc_ss_ace_pu", ctypes.c_double),
+        ("agc_ss_tie_mw", ctypes.c_double),
+        ("max_traj_err", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
 @dataclass(frozen=True)
 class PowerFlowResult:
     converged: bool
@@ -489,6 +529,43 @@ class ShortCircuitResult:
     runtime_ms: float
 
 
+@dataclass(frozen=True)
+class VoltageCollapseVarResult:
+    oracle_ok: bool
+    buses: int
+    weakest_bus: int
+    var_buses_used: int
+    base_lambda_max: float
+    comp_lambda_max: float
+    base_margin_mw: float
+    comp_margin_mw: float
+    margin_uplift_pct: float
+    total_var_mvar: float
+    weakest_v_base_pu: float
+    sigma_min_base: float
+    sigma_min_nose: float
+    det_ratio_nose_over_base: float
+    max_kirchhoff_mismatch_pu: float
+    runtime_ms: float
+
+
+@dataclass(frozen=True)
+class MultiAreaAgcResult:
+    oracle_ok: bool
+    num_areas: int
+    nerc_bal001_ok: bool
+    load_step_mw: float
+    droop_nadir_hz: float
+    droop_ss_freq_err_hz: float
+    droop_ss_tie_mw: float
+    agc_nadir_hz: float
+    agc_ss_freq_err_hz: float
+    agc_ss_ace_pu: float
+    agc_ss_tie_mw: float
+    max_traj_err: float
+    runtime_ms: float
+
+
 def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
     if lib_path:
         p = pathlib.Path(lib_path)
@@ -513,7 +590,7 @@ def _find_library(lib_path: Optional[str] = None) -> pathlib.Path:
 
 
 class NorthStarGrid:
-    """Zero-dependency ctypes binding to libnorthstar_grid.so (ABI v10)."""
+    """Zero-dependency ctypes binding to libnorthstar_grid.so (ABI v11)."""
 
     def __init__(self, lib_path: Optional[str] = None) -> None:
         self.lib_path = _find_library(lib_path)
@@ -578,6 +655,16 @@ class NorthStarGrid:
             ctypes.POINTER(_NSShortCircuitResult)
         ]
         self._lib.ns_grid_short_circuit_ieee30.restype = ctypes.c_int32
+
+        self._lib.ns_grid_voltage_collapse_cpf_ieee30.argtypes = [
+            ctypes.POINTER(_NSVoltageCollapseVarResult)
+        ]
+        self._lib.ns_grid_voltage_collapse_cpf_ieee30.restype = ctypes.c_int32
+
+        self._lib.ns_grid_multiarea_agc_bench.argtypes = [
+            ctypes.POINTER(_NSMultiAreaAgcResult)
+        ]
+        self._lib.ns_grid_multiarea_agc_bench.restype = ctypes.c_int32
 
     def version(self) -> str:
         raw = self._lib.ns_grid_version()
@@ -887,6 +974,53 @@ class NorthStarGrid:
             runtime_ms=float(out.runtime_ms),
         )
 
+    def voltage_collapse_cpf_ieee30(self) -> VoltageCollapseVarResult:
+        out = _NSVoltageCollapseVarResult()
+        rc = self._lib.ns_grid_voltage_collapse_cpf_ieee30(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(
+                f"ns_grid_voltage_collapse_cpf_ieee30 failed with code {rc}"
+            )
+        return VoltageCollapseVarResult(
+            oracle_ok=bool(out.oracle_ok),
+            buses=int(out.buses),
+            weakest_bus=int(out.weakest_bus),
+            var_buses_used=int(out.var_buses_used),
+            base_lambda_max=float(out.base_lambda_max),
+            comp_lambda_max=float(out.comp_lambda_max),
+            base_margin_mw=float(out.base_margin_mw),
+            comp_margin_mw=float(out.comp_margin_mw),
+            margin_uplift_pct=float(out.margin_uplift_pct),
+            total_var_mvar=float(out.total_var_mvar),
+            weakest_v_base_pu=float(out.weakest_v_base_pu),
+            sigma_min_base=float(out.sigma_min_base),
+            sigma_min_nose=float(out.sigma_min_nose),
+            det_ratio_nose_over_base=float(out.det_ratio_nose_over_base),
+            max_kirchhoff_mismatch_pu=float(out.max_kirchhoff_mismatch_pu),
+            runtime_ms=float(out.runtime_ms),
+        )
+
+    def multiarea_agc_bench(self) -> MultiAreaAgcResult:
+        out = _NSMultiAreaAgcResult()
+        rc = self._lib.ns_grid_multiarea_agc_bench(ctypes.byref(out))
+        if rc != 0:
+            raise RuntimeError(f"ns_grid_multiarea_agc_bench failed with code {rc}")
+        return MultiAreaAgcResult(
+            oracle_ok=bool(out.oracle_ok),
+            num_areas=int(out.num_areas),
+            nerc_bal001_ok=bool(out.nerc_bal001_ok),
+            load_step_mw=float(out.load_step_mw),
+            droop_nadir_hz=float(out.droop_nadir_hz),
+            droop_ss_freq_err_hz=float(out.droop_ss_freq_err_hz),
+            droop_ss_tie_mw=float(out.droop_ss_tie_mw),
+            agc_nadir_hz=float(out.agc_nadir_hz),
+            agc_ss_freq_err_hz=float(out.agc_ss_freq_err_hz),
+            agc_ss_ace_pu=float(out.agc_ss_ace_pu),
+            agc_ss_tie_mw=float(out.agc_ss_tie_mw),
+            max_traj_err=float(out.max_traj_err),
+            runtime_ms=float(out.runtime_ms),
+        )
+
 
 __all__ = [
     "NorthStarGrid",
@@ -903,4 +1037,6 @@ __all__ = [
     "BlackStartResult",
     "LmpOpfResult",
     "ShortCircuitResult",
+    "VoltageCollapseVarResult",
+    "MultiAreaAgcResult",
 ]

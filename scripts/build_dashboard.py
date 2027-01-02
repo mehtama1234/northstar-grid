@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-NorthStar-Grid v10.0.0 — Zero-CDN Interactive Dashboard Generator
+NorthStar-Grid v11.0.0 — Zero-CDN Interactive Dashboard Generator
 Populates site/index.html directly from verified silicon results:
   - results/grid_v2_results.json .. results/grid_v6_results.json
-  - results/grid_v7_benchmarks.json .. results/grid_v10_benchmarks.json
+  - results/grid_v7_benchmarks.json .. results/grid_v11_benchmarks.json
   - results/grid_receipt.json
 """
 
@@ -20,6 +20,7 @@ v7 = json.loads((ROOT / "results/grid_v7_benchmarks.json").read_text())
 v8 = json.loads((ROOT / "results/grid_v8_benchmarks.json").read_text())
 v9 = json.loads((ROOT / "results/grid_v9_benchmarks.json").read_text())
 v10 = json.loads((ROOT / "results/grid_v10_benchmarks.json").read_text())
+v11 = json.loads((ROOT / "results/grid_v11_benchmarks.json").read_text())
 receipt = json.loads((ROOT / "results/grid_receipt.json").read_text())
 
 payload = receipt["payload"]
@@ -79,10 +80,10 @@ scaling.append({
 })
 
 embedded = {
-    "engine": "NorthStar-Grid v10.0.0",
-    "measured_on_silicon": v10["measured_on_silicon"],
-    "gpu_measured": v10["gpu_measured"],
-    "omp_threads": v10["omp_threads"],
+    "engine": "NorthStar-Grid v11.0.0",
+    "measured_on_silicon": v11["measured_on_silicon"],
+    "gpu_measured": v11["gpu_measured"],
+    "omp_threads": v11["omp_threads"],
     "oracle_v1_sha256": digests["oracle/ac_powerflow_oracle.hpp"],
     "oracle_v3_sha256": digests["oracle/grid_v3_oracle.hpp"],
     "oracle_v4_sha256": digests["oracle/grid_v4_oracle.hpp"],
@@ -92,8 +93,13 @@ embedded = {
     "oracle_v8_sha256": digests["oracle/grid_v8_oracle.hpp"],
     "oracle_v9_sha256": digests["oracle/grid_v9_oracle.hpp"],
     "oracle_v10_sha256": digests["oracle/grid_v10_oracle.hpp"],
+    "oracle_v11_sha256": digests["oracle/grid_v11_oracle.hpp"],
     "receipt_sha256": receipt["receipt_payload_sha256"],
     "timestamp_utc": payload["timestamp_utc"],
+    "voltage_collapse_cpf_v21": v11["voltage_collapse_cpf_v21"],
+    "cpf_sweep_v21": v11["cpf_sweep_v21"],
+    "multiarea_agc_v22": v11["multiarea_agc_v22"],
+    "agc_sweep_v22": v11["agc_sweep_v22"],
     "ac_opf_lmp_v19": v10["ac_opf_lmp_v19"],
     "lmp_sweep_v19": v10["lmp_sweep_v19"],
     "short_circuit_v20": v10["short_circuit_v20"],
@@ -128,7 +134,7 @@ html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NorthStar-Grid v10.0.0 — AC-OPF LMP, IEC 60909 Short-Circuit, IEEE 519 Harmonics, Black-Start &amp; 10,000-Bus Dashboard</title>
+<title>NorthStar-Grid v11.0.0 — CPF+VAR Uplift, Multi-Area AGC, AC-OPF LMP, IEC 60909 Short-Circuit &amp; 10,000-Bus Dashboard</title>
 <style>
   :root {{
     --bg: #0b101b;
@@ -221,8 +227,8 @@ html = f"""<!DOCTYPE html>
 <div class="wrap">
   <header>
     <div>
-      <h1>NorthStar-Grid v10.0.0</h1>
-      <div class="sub">Exact AC-OPF Locational Marginal Pricing (LMP) &amp; FTR Revenue Adequacy (v19), IEC 60909 Symmetrical-Component 3-Phase Short-Circuit Fault &amp; Breaker-Duty Analyzer (v20), C ABI v10 (16 Symbols) + Python SDK, IEEE 519 Harmonics (v17), Black-Start (v18), AI-DC Microgrid+BESS (v15), GFM-VSM (v16), Modal/PSS (v13), IEEE 738 DLR (v14), HVDC (v11), 3-Phase Dist (v12), CPF, Stochastic OPF, 10,000-Bus RCM, WLS, OTS, N-1-1 &amp; SCUC (Zero-CDN)</div>
+      <h1>NorthStar-Grid v11.0.0</h1>
+      <div class="sub">Continuation Power Flow &amp; Optimal Shunt VAR Voltage-Collapse Margin Uplift (v21), Multi-Area Interconnected Tie-Line AGC + Governor Frequency Restoration (v22), C ABI v11 (18 Symbols) + Python SDK, AC-OPF LMP (v19), IEC 60909 Short-Circuit (v20), IEEE 519 Harmonics (v17), Black-Start (v18), AI-DC Microgrid+BESS (v15), GFM-VSM (v16), Modal/PSS (v13), IEEE 738 DLR (v14), HVDC (v11), 3-Phase Dist (v12), 10,000-Bus RCM, WLS, OTS, N-1-1 &amp; SCUC (Zero-CDN)</div>
     </div>
     <div class="badges" id="header-badges"></div>
   </header>
@@ -230,21 +236,50 @@ html = f"""<!DOCTYPE html>
   <section class="kpis" id="kpi-strip"></section>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="v10">1. AC-OPF LMP &amp; 3-Phase Faults (v10)</button>
-    <button class="tab" data-tab="v9">2. IEEE 519 Harmonics &amp; Black-Start (v9)</button>
-    <button class="tab" data-tab="v8">3. AI-DC Microgrid+BESS &amp; GFM-VSM (v8)</button>
-    <button class="tab" data-tab="v7">4. Modal/PSS &amp; IEEE 738 DLR (v7)</button>
-    <button class="tab" data-tab="v6">5. HVDC-AC Hybrid &amp; 3-Phase Dist (v6)</button>
-    <button class="tab" data-tab="v5">6. CPF P-V Nose &amp; Stochastic OPF (v5)</button>
-    <button class="tab" data-tab="scaling">7. Continental Scaling (14–10,000 Bus)</button>
-    <button class="tab" data-tab="wls">8. WLS State Est &amp; Cyber-Defense</button>
-    <button class="tab" data-tab="ots">9. OTS Transmission Switching</button>
-    <button class="tab" data-tab="n11">10. N-1-1 Cascade Resilience</button>
-    <button class="tab" data-tab="scuc">11. 24h SCUC + Renewables + BESS</button>
-    <button class="tab" data-tab="v2suite">12. SC-AC-OPF, RK4 &amp; Microgrid</button>
+    <button class="tab active" data-tab="v11">1. CPF+VAR &amp; Multi-Area AGC (v11)</button>
+    <button class="tab" data-tab="v10">2. AC-OPF LMP &amp; 3-Phase Faults (v10)</button>
+    <button class="tab" data-tab="v9">3. IEEE 519 Harmonics &amp; Black-Start (v9)</button>
+    <button class="tab" data-tab="v8">4. AI-DC Microgrid+BESS &amp; GFM-VSM (v8)</button>
+    <button class="tab" data-tab="v7">5. Modal/PSS &amp; IEEE 738 DLR (v7)</button>
+    <button class="tab" data-tab="v6">6. HVDC-AC Hybrid &amp; 3-Phase Dist (v6)</button>
+    <button class="tab" data-tab="v5">7. CPF P-V Nose &amp; Stochastic OPF (v5)</button>
+    <button class="tab" data-tab="scaling">8. Continental Scaling (14–10,000 Bus)</button>
+    <button class="tab" data-tab="wls">9. WLS State Est &amp; Cyber-Defense</button>
+    <button class="tab" data-tab="ots">10. OTS Transmission Switching</button>
+    <button class="tab" data-tab="n11">11. N-1-1 Cascade Resilience</button>
+    <button class="tab" data-tab="scuc">12. 24h SCUC + Renewables + BESS</button>
+    <button class="tab" data-tab="v2suite">13. SC-AC-OPF, RK4 &amp; Microgrid</button>
   </nav>
 
-  <section id="tab-v10">
+  <section id="tab-v11">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Continuation Power Flow P&ndash;V Nose Curve &amp; Shunt VAR Margin Uplift &mdash; IEEE-30 (v21)</h2>
+        <p class="desc">Predictor-corrector CPF tracing the weakest-bus P&ndash;V nose curve up to saddle-node bifurcation &lambda;<sub>max</sub> before and after optimal PQ-bus shunt VAR compensation. Verified by frozen v11 oracle for AC Kirchhoff (&lt; 1e-11 p.u. at every point), Jacobian &sigma;<sub>min</sub> &amp; |det(J)| drop, and &ge; 15% collapse-margin uplift.</p>
+        <div id="chart-v21-cpf"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#ef4444"></span>Base Uncompensated P&ndash;V Curve</span>
+          <span class="leg-item"><span class="swatch" style="background:#22c55e"></span>VAR-Compensated P&ndash;V Curve (&ge; +15% Margin)</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Multi-Area Interconnected Tie-Line AGC Frequency Restoration &mdash; 3-Area 100 MW Step (v22)</h2>
+        <p class="desc">Coupled 3-area swing + turbine-governor + tie-line + integral AGC dynamics under a 100 MW AI-campus load step in Area 0. Verified by frozen v11 independent RK4 oracle (max_traj_err &lt; 1e-9), steady-state |f &minus; 60| &lt; 1e-3 Hz, |ACE| &lt; 1e-3, and NERC BAL-001 nadir &gt; 59.5 Hz.</p>
+        <div id="chart-v22-agc"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>Uncontrolled Droop Area-0 Frequency (Hz)</span>
+          <span class="leg-item"><span class="swatch" style="background:#38bdf8"></span>Coordinated Tie-Line Bias AGC Area-0 Frequency (Hz)</span>
+          <span class="leg-item"><span class="swatch" style="background:#ef4444"></span>NERC BAL-001 Nadir Floor (59.50 Hz)</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>v21 CPF+VAR Voltage-Collapse &amp; v22 Multi-Area Tie-Line AGC Frozen v11 Oracle Audit &amp; 4-Core OpenMP Sweeps</h2>
+      <div style="overflow-x:auto"><table id="tbl-v11-audit"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-v10" class="hidden">
     <div class="grid-2">
       <div class="card">
         <h2>AC-OPF Nodal LMP Decomposition Profile — IEEE-30 (v19)</h2>
@@ -561,7 +596,7 @@ const DATA = {data_json};
 
 // Header badges
 document.getElementById("header-badges").innerHTML = `
-  <span class="badge ok">15/15 GATES PASS (ASan+UBSan+C-ABI v10)</span>
+  <span class="badge ok">16/16 GATES PASS (ASan+UBSan+C-ABI v11)</span>
   <span class="badge ok">v1: ${{DATA.oracle_v1_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v3: ${{DATA.oracle_v3_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v4: ${{DATA.oracle_v4_sha256.slice(0,8)}}…</span>
@@ -571,6 +606,7 @@ document.getElementById("header-badges").innerHTML = `
   <span class="badge ok">v8: ${{DATA.oracle_v8_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v9: ${{DATA.oracle_v9_sha256.slice(0,8)}}…</span>
   <span class="badge ok">v10: ${{DATA.oracle_v10_sha256.slice(0,8)}}…</span>
+  <span class="badge ok">v11: ${{DATA.oracle_v11_sha256.slice(0,8)}}…</span>
   <span class="badge info">SILICON 4T · GPU=false</span>
 `;
 
@@ -593,17 +629,26 @@ const lmp30 = DATA.ac_opf_lmp_v19[1];
 const lmpSw = DATA.lmp_sweep_v19;
 const sc30 = DATA.short_circuit_v20[1];
 const scSw = DATA.short_circuit_sweep_v20;
+const vc30 = DATA.voltage_collapse_cpf_v21[1];
+const vcSw = DATA.cpf_sweep_v21;
+const agc3 = DATA.multiarea_agc_v22[1];
+const agcSw = DATA.agc_sweep_v22;
 
 document.getElementById("kpi-strip").innerHTML = `
   <div class="kpi">
-    <div class="kpi-label">v19 AC-OPF LMP &amp; FTR Adequacy</div>
-    <div class="kpi-val" style="color:var(--accent)">$${{lmp30.min_lmp.toFixed(2)}}&ndash;$${{lmp30.max_lmp.toFixed(2)}}/MWh</div>
-    <div class="kpi-sub">FTR Surplus $${{lmp30.merchandising_surplus_hr.toFixed(2)}}/hr · KKT ${{lmp30.max_kkt_stationarity_err.toExponential(1)}} · 64-lvl ${{lmpSw.speedup_x.toFixed(2)}}x · v10 PASS</div>
+    <div class="kpi-label">v21 CPF+VAR Collapse Uplift</div>
+    <div class="kpi-val" style="color:var(--green)">+${{vc30.margin_uplift_pct.toFixed(2)}}% (${{vc30.comp_margin_mw.toFixed(1)}} MW)</div>
+    <div class="kpi-sub">&lambda; ${{vc30.base_lambda_max.toFixed(3)}}&rarr;${{vc30.comp_lambda_max.toFixed(3)}} (${{vc30.total_var_mvar.toFixed(0)}} MVAr) · AC ${{vc30.max_kirchhoff_mismatch_pu.toExponential(1)}} · 64-scen ${{vcSw.speedup_x.toFixed(2)}}x · v11 PASS</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">v20 IEC 60909 3-Phase Faults</div>
-    <div class="kpi-val" style="color:var(--green)">${{sc30.faults_passed}}/${{sc30.total_faults_checked}} PASS (${{sc30.system_max_fault_ka.toFixed(2)}} kA)</div>
-    <div class="kpi-sub">Duty ${{sc30.max_breaker_duty_pct.toFixed(1)}}% · Margin ${{sc30.min_breaker_margin_ka.toFixed(1)}} kA · ||YZ-I|| ${{sc30.max_zbus_inv_err.toExponential(1)}} · 64-topo ${{scSw.speedup_x.toFixed(2)}}x · v10 PASS</div>
+    <div class="kpi-label">v22 3-Area Tie-Line AGC</div>
+    <div class="kpi-val" style="color:var(--accent)">${{agc3.agc_nadir_hz.toFixed(4)}} Hz &rarr; 60.000</div>
+    <div class="kpi-sub">ss|&Delta;f| ${{agc3.agc_ss_freq_err_hz.toExponential(1)}} · |ACE| ${{agc3.agc_ss_ace_pu.toExponential(1)}} · RK4 ${{agc3.max_traj_err.toExponential(1)}} · 64-dist ${{agcSw.speedup_x.toFixed(2)}}x · v11 PASS</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">v19 LMP &amp; v20 3-Phase Faults</div>
+    <div class="kpi-val" style="color:var(--green)">$${{lmp30.min_lmp.toFixed(2)}}&ndash;$${{lmp30.max_lmp.toFixed(2)}} / 120/120</div>
+    <div class="kpi-sub">FTR $${{lmp30.merchandising_surplus_hr.toFixed(2)}}/hr · Peak ${{sc30.system_max_fault_ka.toFixed(2)}} kA · Duty ${{sc30.max_breaker_duty_pct.toFixed(1)}}% · v10 PASS</div>
   </div>
   <div class="kpi">
     <div class="kpi-label">v17 Harmonics &amp; v18 Black-Start</div>
@@ -611,24 +656,19 @@ document.getElementById("kpi-strip").innerHTML = `
     <div class="kpi-sub">THD -${{h9.thd_reduction_pct.toFixed(1)}}% · 0&rarr;${{bs30.total_load_mw.toFixed(1)}} MW (100% crit, 0 trips) · v9 PASS</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">v15 Microgrid+BESS &amp; v16 GFM-VSM</div>
-    <div class="kpi-val" style="color:var(--green)">-${{mg8.cost_savings_pct.toFixed(1)}}% / ${{gfm8.gfm.f_nadir_hz.toFixed(2)}} Hz</div>
-    <div class="kpi-sub">Peak -${{mg8.peak_reduction_pct.toFixed(1)}}% · GFL ${{gfm8.gfl.f_nadir_hz.toFixed(2)}}&rarr;GFM ${{gfm8.gfm.f_nadir_hz.toFixed(2)}} Hz · v8 PASS</div>
-  </div>
-  <div class="kpi">
     <div class="kpi-label">10,000-Bus RCM Solve</div>
     <div class="kpi-val" style="color:var(--amber)">${{(c10k.v2_rcm_sparse_ms/1000).toFixed(2)}} s</div>
     <div class="kpi-sub">BW ${{c10k.rcm_bandwidth_before}} &rarr; ${{c10k.rcm_bandwidth_after}} (${{c10k.rcm_bandwidth_reduction_x.toFixed(1)}}x) · mis ${{c10k.v2_max_mismatch_pu.toExponential(1)}}</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">Unified C ABI v10 + SDK</div>
-    <div class="kpi-val" style="color:var(--purple)">16 Symbols PASS</div>
-    <div class="kpi-sub">v5–v10 backwards-compat · HVDC ${{hv.wind_delivered_mw.toFixed(0)}} MW · DLR -${{dlr30.cost_savings_pct.toFixed(1)}}%</div>
+    <div class="kpi-label">Unified C ABI v11 + SDK</div>
+    <div class="kpi-val" style="color:var(--purple)">18 Symbols PASS</div>
+    <div class="kpi-sub">v5–v11 backwards-compat · HVDC ${{hv.wind_delivered_mw.toFixed(0)}} MW · DLR -${{dlr30.cost_savings_pct.toFixed(1)}}%</div>
   </div>
 `;
 
 // Tabs
-const tabIds = ["v10", "v9", "v8", "v7", "v6", "v5", "scaling", "wls", "ots", "n11", "scuc", "v2suite"];
+const tabIds = ["v11", "v10", "v9", "v8", "v7", "v6", "v5", "scaling", "wls", "ots", "n11", "scuc", "v2suite"];
 document.querySelectorAll(".tab").forEach(btn => {{
   btn.addEventListener("click", () => {{
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -1665,6 +1705,135 @@ document.getElementById("tbl-cpf").innerHTML = `
   `;
 }})();
 
+// v11: Continuation Power Flow + Shunt VAR Margin Uplift (v21) & Multi-Area Tie-Line AGC (v22)
+(() => {{
+  const vc14 = DATA.voltage_collapse_cpf_v21[0];
+  const vc30 = DATA.voltage_collapse_cpf_v21[1];
+  const vcSw = DATA.cpf_sweep_v21;
+  const agc2 = DATA.multiarea_agc_v22[0];
+  const agc3 = DATA.multiarea_agc_v22[1];
+  const agcSw = DATA.agc_sweep_v22;
+
+  // 1. v21 IEEE-30 P-V Nose Curve SVG (Base vs VAR-Compensated)
+  {{
+    const W = 540, H = 260, pl = 52, pr = 18, pt = 18, pb = 38;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const xMin = 1.0, xMax = Math.ceil((vc30.comp_lambda_max + 0.15) * 10) / 10;
+    const yMin = 0.40, yMax = 1.12;
+    const sx = x => pl + ((x - xMin) / (xMax - xMin)) * cw;
+    const sy = y => pt + ch - ((y - yMin) / (yMax - yMin)) * ch;
+    const toPath = pts => pts.map((p, i) => `${{i === 0 ? 'M' : 'L'}}${{sx(p[0]).toFixed(1)}},${{sy(p[1]).toFixed(1)}}`).join(' ');
+
+    let grid = '';
+    for (let v = 0.5; v <= 1.101; v += 0.15) {{
+      const yy = sy(v).toFixed(1);
+      grid += `<line x1="${{pl}}" y1="${{yy}}" x2="${{W - pr}}" y2="${{yy}}" stroke="#1e293b" stroke-dasharray="3,3"/>`;
+      grid += `<text x="${{pl - 6}}" y="${{(+yy + 4).toFixed(1)}}" fill="#94a3b8" font-size="10" text-anchor="end">${{v.toFixed(2)}}</text>`;
+    }}
+    for (let lx = 1.0; lx <= xMax + 0.001; lx += 0.3) {{
+      const xx = sx(lx).toFixed(1);
+      grid += `<text x="${{xx}}" y="${{H - 12}}" fill="#94a3b8" font-size="10" text-anchor="middle">${{lx.toFixed(1)}}</text>`;
+    }}
+    const bEnd = vc30.base_pv_curve[vc30.base_pv_curve.length - 1];
+    const cEnd = vc30.comp_pv_curve[vc30.comp_pv_curve.length - 1];
+    document.getElementById("chart-v21-cpf").innerHTML = `
+      <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto">
+        ${{grid}}
+        <line x1="${{pl}}" y1="${{pt}}" x2="${{pl}}" y2="${{H - pb}}" stroke="#475569"/>
+        <line x1="${{pl}}" y1="${{H - pb}}" x2="${{W - pr}}" y2="${{H - pb}}" stroke="#475569"/>
+        <path d="${{toPath(vc30.base_pv_curve)}}" fill="none" stroke="#ef4444" stroke-width="2.4"/>
+        <path d="${{toPath(vc30.comp_pv_curve)}}" fill="none" stroke="#22c55e" stroke-width="2.6"/>
+        <circle cx="${{sx(bEnd[0]).toFixed(1)}}" cy="${{sy(bEnd[1]).toFixed(1)}}" r="4" fill="#ef4444"/>
+        <circle cx="${{sx(cEnd[0]).toFixed(1)}}" cy="${{sy(cEnd[1]).toFixed(1)}}" r="4" fill="#22c55e"/>
+        <text x="${{(sx(bEnd[0]) - 6).toFixed(1)}}" y="${{(sy(bEnd[1]) + 15).toFixed(1)}}" fill="#fca5a5" font-size="10" text-anchor="end">Base &lambda;=${{vc30.base_lambda_max.toFixed(3)}}</text>
+        <text x="${{(sx(cEnd[0]) - 4).toFixed(1)}}" y="${{(sy(cEnd[1]) - 8).toFixed(1)}}" fill="#86efac" font-size="10" text-anchor="end">VAR &lambda;=${{vc30.comp_lambda_max.toFixed(3)}} (+${{vc30.margin_uplift_pct.toFixed(1)}}%)</text>
+        <text x="${{W / 2}}" y="${{H - 1}}" fill="#cbd5e1" font-size="10" text-anchor="middle">Loading Factor &lambda; (p.u. of Base Load)</text>
+      </svg>`;
+  }}
+
+  // 2. v22 3-Area Multi-Area AGC Frequency Restoration SVG
+  {{
+    const W = 540, H = 260, pl = 52, pr = 18, pt = 18, pb = 38;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const ts = agc3.t_s;
+    const tMax = ts[ts.length - 1];
+    const yMin = 59.45, yMax = 60.06;
+    const sx = t => pl + (t / tMax) * cw;
+    const sy = f => pt + ch - ((f - yMin) / (yMax - yMin)) * ch;
+    const toPath = arr => arr.map((f, i) => `${{i === 0 ? 'M' : 'L'}}${{sx(ts[i]).toFixed(1)}},${{sy(f).toFixed(1)}}`).join(' ');
+
+    let grid = '';
+    for (const f of [59.5, 59.6, 59.7, 59.8, 59.9, 60.0]) {{
+      const yy = sy(f).toFixed(1);
+      grid += `<line x1="${{pl}}" y1="${{yy}}" x2="${{W - pr}}" y2="${{yy}}" stroke="#1e293b" stroke-dasharray="3,3"/>`;
+      grid += `<text x="${{pl - 6}}" y="${{(+yy + 4).toFixed(1)}}" fill="#94a3b8" font-size="10" text-anchor="end">${{f.toFixed(1)}}</text>`;
+    }}
+    for (let t = 0; t <= tMax; t += 15) {{
+      grid += `<text x="${{sx(t).toFixed(1)}}" y="${{H - 12}}" fill="#94a3b8" font-size="10" text-anchor="middle">${{t}}s</text>`;
+    }}
+    const yFloor = sy(59.5).toFixed(1);
+    document.getElementById("chart-v22-agc").innerHTML = `
+      <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto">
+        ${{grid}}
+        <line x1="${{pl}}" y1="${{yFloor}}" x2="${{W - pr}}" y2="${{yFloor}}" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="5,4"/>
+        <line x1="${{pl}}" y1="${{pt}}" x2="${{pl}}" y2="${{H - pb}}" stroke="#475569"/>
+        <line x1="${{pl}}" y1="${{H - pb}}" x2="${{W - pr}}" y2="${{H - pb}}" stroke="#475569"/>
+        <path d="${{toPath(agc3.droop_f0_hz)}}" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+        <path d="${{toPath(agc3.agc_f0_hz)}}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="${{W - pr - 4}}" y="${{(+yFloor - 4).toFixed(1)}}" fill="#fca5a5" font-size="9.5" text-anchor="end">NERC BAL-001 Floor (59.50 Hz)</text>
+        <text x="${{W / 2}}" y="${{H - 1}}" fill="#cbd5e1" font-size="10" text-anchor="middle">Time After 100 MW AI-Campus Load Step (s)</text>
+      </svg>`;
+  }}
+
+  // 3. v11 Frozen Oracle Audit Table
+  document.getElementById("tbl-v11-audit").innerHTML = `
+    <thead>
+      <tr>
+        <th>Benchmark</th>
+        <th>Primary Physical Result</th>
+        <th>Frozen v11 Oracle Residual</th>
+        <th>4-Core OpenMP Sweep</th>
+        <th>Runtime</th>
+        <th>Oracle v11</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>v21 IEEE-14 CPF + VAR</strong></td>
+        <td>&lambda;<sub>max</sub> ${{vc14.base_lambda_max.toFixed(4)}}&rarr;${{vc14.comp_lambda_max.toFixed(4)}} · Margin ${{vc14.base_margin_mw.toFixed(2)}}&rarr;${{vc14.comp_margin_mw.toFixed(2)}} MW (<strong>+${{vc14.margin_uplift_pct.toFixed(2)}}%</strong>, ${{vc14.total_var_mvar.toFixed(0)}} MVAr)</td>
+        <td>AC = ${{vc14.max_kirchhoff_mismatch_pu.toExponential(2)}} · &sigma;<sub>min</sub> ratio = ${{vc14.sigma_min_ratio.toFixed(3)}} · det = ${{vc14.det_ratio_nose_over_base.toExponential(1)}}</td>
+        <td>&mdash;</td>
+        <td>${{vc14.runtime_ms.toFixed(2)}} ms</td>
+        <td class="pass">${{vc14.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+      </tr>
+      <tr>
+        <td><strong>v21 IEEE-30 CPF + VAR</strong></td>
+        <td>&lambda;<sub>max</sub> ${{vc30.base_lambda_max.toFixed(4)}}&rarr;${{vc30.comp_lambda_max.toFixed(4)}} · Margin ${{vc30.base_margin_mw.toFixed(2)}}&rarr;${{vc30.comp_margin_mw.toFixed(2)}} MW (<strong>+${{vc30.margin_uplift_pct.toFixed(2)}}%</strong>, ${{vc30.total_var_mvar.toFixed(0)}} MVAr)</td>
+        <td>AC = ${{vc30.max_kirchhoff_mismatch_pu.toExponential(2)}} · &sigma;<sub>min</sub> ratio = ${{vc30.sigma_min_ratio.toFixed(3)}} · det = ${{vc30.det_ratio_nose_over_base.toExponential(1)}}</td>
+        <td>64 scenarios: ${{vcSw.serial_ms.toFixed(1)}}&rarr;${{vcSw.omp_ms.toFixed(1)}} ms (<strong>${{vcSw.speedup_x.toFixed(2)}}x</strong>, 64/64 PASS)</td>
+        <td>${{vc30.runtime_ms.toFixed(2)}} ms</td>
+        <td class="pass">${{vc30.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+      </tr>
+      <tr>
+        <td><strong>v22 2-Area 100 MW AGC</strong></td>
+        <td>Droop ss|&Delta;f|=${{agc2.droop_ss_freq_err_hz.toFixed(4)}} Hz (tie ${{agc2.droop_ss_tie_mw.toFixed(1)}} MW) vs AGC nadir=${{agc2.agc_nadir_hz.toFixed(4)}} Hz &rarr; 60.000 Hz</td>
+        <td>RK4 err = ${{agc2.max_traj_err.toExponential(2)}} · ss|&Delta;f| = ${{agc2.agc_ss_freq_err_hz.toExponential(2)}} · |ACE| = ${{agc2.agc_ss_ace_pu.toExponential(2)}}</td>
+        <td>&mdash;</td>
+        <td>${{agc2.runtime_ms.toFixed(2)}} ms</td>
+        <td class="pass">${{agc2.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+      </tr>
+      <tr>
+        <td><strong>v22 3-Area 100 MW AGC</strong></td>
+        <td>Droop ss|&Delta;f|=${{agc3.droop_ss_freq_err_hz.toFixed(4)}} Hz (tie ${{agc3.droop_ss_tie_mw.toFixed(1)}} MW) vs AGC nadir=${{agc3.agc_nadir_hz.toFixed(4)}} Hz &rarr; 60.000 Hz</td>
+        <td>RK4 err = ${{agc3.max_traj_err.toExponential(2)}} · ss|&Delta;f| = ${{agc3.agc_ss_freq_err_hz.toExponential(2)}} · |ACE| = ${{agc3.agc_ss_ace_pu.toExponential(2)}}</td>
+        <td>64 dist: ${{agcSw.serial_ms.toFixed(1)}}&rarr;${{agcSw.omp_ms.toFixed(1)}} ms (<strong>${{agcSw.speedup_x.toFixed(2)}}x</strong>, 64/64 PASS)</td>
+        <td>${{agc3.runtime_ms.toFixed(2)}} ms</td>
+        <td class="pass">${{agc3.oracle_ok ? 'PASS' : 'FAIL'}}</td>
+      </tr>
+    </tbody>
+  `;
+}})();
+
 document.getElementById("footer-receipt").innerHTML =
   `Engine: ${{DATA.engine}} | Timestamp: ${{DATA.timestamp_utc}} | measured_on_silicon=${{DATA.measured_on_silicon}} | gpu_measured=${{DATA.gpu_measured}}<br>` +
   `Frozen v1 Oracle SHA-256:  ${{DATA.oracle_v1_sha256}}<br>` +
@@ -1676,6 +1845,7 @@ document.getElementById("footer-receipt").innerHTML =
   `Frozen v8 Oracle SHA-256:  ${{DATA.oracle_v8_sha256}}<br>` +
   `Frozen v9 Oracle SHA-256:  ${{DATA.oracle_v9_sha256}}<br>` +
   `Frozen v10 Oracle SHA-256: ${{DATA.oracle_v10_sha256}}<br>` +
+  `Frozen v11 Oracle SHA-256: ${{DATA.oracle_v11_sha256}}<br>` +
   `Signed Receipt SHA-256:    ${{DATA.receipt_sha256}}`;
 </script>
 </body>
@@ -1684,6 +1854,6 @@ document.getElementById("footer-receipt").innerHTML =
 
 out_path = ROOT / "site/index.html"
 out_path.write_text(html)
-print(f"[PASS] Generated Zero-CDN v10.0.0 dashboard: {out_path} ({len(html)} bytes)")
+print(f"[PASS] Generated Zero-CDN v11.0.0 dashboard: {out_path} ({len(html)} bytes)")
 
 

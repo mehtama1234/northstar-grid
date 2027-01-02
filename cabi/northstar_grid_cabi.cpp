@@ -1,5 +1,5 @@
 // ============================================================================
-// NorthStar-Grid v10.0.0 — C ABI Implementation (libnorthstar_grid.so)
+// NorthStar-Grid v11.0.0 — C ABI Implementation (libnorthstar_grid.so)
 // Compiled with:
 //   g++ -O3 -march=native -mavx2 -mfma -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror
 //       cabi/northstar_grid_cabi.cpp -o lib/libnorthstar_grid.so
@@ -16,6 +16,7 @@
 #include "../oracle/grid_v8_oracle.hpp"
 #include "../oracle/grid_v9_oracle.hpp"
 #include "../oracle/grid_v10_oracle.hpp"
+#include "../oracle/grid_v11_oracle.hpp"
 #include "../solvers/v2_rcm_sparse_pf.hpp"
 #include "../solvers/v7_wls_state_estimation.hpp"
 #include "../solvers/v9_continuation_pf.hpp"
@@ -29,7 +30,10 @@
 #include "../solvers/v18_blackstart_restoration.hpp"
 #include "../solvers/v19_ac_opf_lmp.hpp"
 #include "../solvers/v20_short_circuit_faults.hpp"
+#include "../solvers/v21_voltage_collapse_cpf.hpp"
+#include "../solvers/v22_multiarea_agc.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -81,7 +85,7 @@ int32_t solve_grid_pf_rcm(const northstar::Grid& grid, ns_pf_result_t* out) {
 extern "C" {
 
 NS_GRID_API const char* ns_grid_version(void) {
-    return "10.0.0";
+    return "11.0.0";
 }
 
 NS_GRID_API int32_t ns_grid_abi_version(void) {
@@ -460,6 +464,69 @@ NS_GRID_API int32_t ns_grid_short_circuit_ieee30(ns_short_circuit_result_t* out)
         out->max_abc_v_err_pu = rep.max_abc_v_err_pu;
         out->max_bolted_boundary_err_pu = rep.max_bolted_boundary_err_pu;
         out->runtime_ms = sol.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_voltage_collapse_cpf_ieee30(
+    ns_voltage_collapse_var_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto prob = northstar::solvers::make_ieee30_voltage_collapse_problem();
+        const auto sol = northstar::solvers::solve_v21_voltage_collapse_var(prob);
+        const auto rep = northstar::oracle_v11::verify_voltage_collapse_var(prob, sol);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->buses = static_cast<int32_t>(prob.grid.buses.size());
+        out->weakest_bus = rep.base_report.weakest_bus_verified;
+        out->var_buses_used = static_cast<int32_t>(sol.var_allocations.size());
+        out->base_lambda_max = rep.base_report.lambda_max_verified;
+        out->comp_lambda_max = rep.comp_report.lambda_max_verified;
+        out->base_margin_mw = rep.base_report.margin_mw_verified;
+        out->comp_margin_mw = rep.comp_report.margin_mw_verified;
+        out->margin_uplift_pct = rep.verified_margin_uplift_pct;
+        out->total_var_mvar = rep.verified_total_var_mvar;
+        out->weakest_v_base_pu = rep.base_report.weakest_v_pu_verified;
+        out->sigma_min_base = rep.base_report.sigma_min_base_verified;
+        out->sigma_min_nose = rep.base_report.sigma_min_nose_verified;
+        out->det_ratio_nose_over_base = rep.base_report.det_ratio_verified;
+        out->max_kirchhoff_mismatch_pu =
+            std::max(rep.base_report.max_mismatch_pu, rep.comp_report.max_mismatch_pu);
+        out->runtime_ms = sol.runtime_ms;
+
+        return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
+    } catch (...) {
+        return NS_GRID_ERR_EXCEPTION;
+    }
+}
+
+NS_GRID_API int32_t ns_grid_multiarea_agc_bench(
+    ns_multiarea_agc_result_t* out) {
+    if (!out) return NS_GRID_ERR_NULL_ARG;
+    std::memset(out, 0, sizeof(*out));
+    try {
+        const auto cmp = northstar::solvers::solve_v22_agc_comparison(3, 100.0);
+        const auto rep = northstar::oracle_v11::verify_multiarea_agc_comparison(
+            cmp.sys_droop, cmp.traj_droop, cmp.sys_agc, cmp.traj_agc);
+
+        out->oracle_ok = rep.all_ok ? 1 : 0;
+        out->num_areas = static_cast<int32_t>(cmp.sys_agc.areas.size());
+        out->nerc_bal001_ok = rep.agc_report.nadir_nerc_ok ? 1 : 0;
+        out->load_step_mw = 100.0;
+        out->droop_nadir_hz = rep.droop_report.verified_min_nadir_hz;
+        out->droop_ss_freq_err_hz = rep.droop_report.verified_max_abs_ss_freq_err_hz;
+        out->droop_ss_tie_mw = rep.droop_report.verified_max_abs_ss_tie_mw;
+        out->agc_nadir_hz = rep.agc_report.verified_min_nadir_hz;
+        out->agc_ss_freq_err_hz = rep.agc_report.verified_max_abs_ss_freq_err_hz;
+        out->agc_ss_ace_pu = rep.agc_report.verified_max_abs_ss_ace_pu;
+        out->agc_ss_tie_mw = rep.agc_report.verified_max_abs_ss_tie_mw;
+        out->max_traj_err =
+            std::max(rep.droop_report.max_traj_err, rep.agc_report.max_traj_err);
+        out->runtime_ms = cmp.runtime_ms;
 
         return rep.all_ok ? NS_GRID_OK : NS_GRID_ERR_ORACLE_FAILED;
     } catch (...) {

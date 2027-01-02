@@ -2,11 +2,11 @@
 #define NORTHSTAR_GRID_CABI_H
 
 /* ============================================================================
- * NorthStar-Grid v10.0.0 — Stable Backwards-Compatible C ABI Header
- * (libnorthstar_grid.so, ABI v10 — 100% backwards compatible with v5..v9)
+ * NorthStar-Grid v11.0.0 — Stable Backwards-Compatible C ABI Header
+ * (libnorthstar_grid.so, ABI v11 — 100% backwards compatible with v5..v10)
  * Pure C99/C11 interface for Python ctypes, Rust FFI, Go cgo, Julia, C#.
  * Every solver entrypoint independently verifies its output against the
- * frozen external FP64 physics oracles (v1, v4..v10) before returning.
+ * frozen external FP64 physics oracles (v1, v4..v11) before returning.
  * ============================================================================ */
 
 #include <stdint.h>
@@ -21,7 +21,7 @@ extern "C" {
 #define NS_GRID_API
 #endif
 
-#define NS_GRID_ABI_VERSION 10
+#define NS_GRID_ABI_VERSION 11
 #define NS_GRID_OK 0
 #define NS_GRID_ERR_NULL_ARG -1
 #define NS_GRID_ERR_SOLVE_FAILED -2
@@ -249,6 +249,44 @@ typedef struct ns_short_circuit_result_t {
     double runtime_ms;                /* Wall-clock short-circuit analysis runtime (ms) */
 } ns_short_circuit_result_t;
 
+/* v11.0.0: Continuation Power Flow & Optimal Shunt VAR Margin Uplift (v21) */
+typedef struct ns_voltage_collapse_var_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v11 verify_voltage_collapse_var passed */
+    int32_t buses;                    /* Number of buses (30) */
+    int32_t weakest_bus;              /* 0-based weakest bus at base nose */
+    int32_t var_buses_used;           /* Number of PQ buses receiving shunt VAR */
+    double base_lambda_max;           /* Uncompensated saddle-node bifurcation lambda_max */
+    double comp_lambda_max;           /* VAR-compensated saddle-node bifurcation lambda_max */
+    double base_margin_mw;            /* Uncompensated voltage-collapse margin (MW) */
+    double comp_margin_mw;            /* Compensated voltage-collapse margin (MW) */
+    double margin_uplift_pct;         /* Verified relative collapse-margin uplift (%) */
+    double total_var_mvar;            /* Total shunt VAR installed (MVAr) */
+    double weakest_v_base_pu;         /* Weakest bus voltage at base nose (p.u.) */
+    double sigma_min_base;            /* Base-case Jacobian minimum singular value */
+    double sigma_min_nose;            /* Nose-point Jacobian minimum singular value */
+    double det_ratio_nose_over_base;  /* |det(J_nose)| / |det(J_base)| */
+    double max_kirchhoff_mismatch_pu; /* Worst AC Kirchhoff mismatch across curves (p.u.) */
+    double runtime_ms;                /* Wall-clock CPF+VAR runtime (ms) */
+} ns_voltage_collapse_var_result_t;
+
+/* v11.0.0: Multi-Area Interconnected Tie-Line AGC Frequency Restoration (v22) */
+typedef struct ns_multiarea_agc_result_t {
+    int32_t oracle_ok;                /* 1 if frozen v11 verify_multiarea_agc_comparison passed */
+    int32_t num_areas;                /* Number of interconnected areas (3) */
+    int32_t nerc_bal001_ok;           /* 1 if AGC frequency nadir > 59.5 Hz */
+    int32_t _pad;                     /* Alignment padding */
+    double load_step_mw;              /* AI-campus step disturbance magnitude (100 MW) */
+    double droop_nadir_hz;            /* Uncontrolled droop frequency nadir (Hz) */
+    double droop_ss_freq_err_hz;      /* Uncontrolled droop steady-state |df| (Hz) */
+    double droop_ss_tie_mw;           /* Uncontrolled droop steady-state |P_tie| (MW) */
+    double agc_nadir_hz;              /* Coordinated tie-line AGC frequency nadir (Hz) */
+    double agc_ss_freq_err_hz;        /* Coordinated AGC steady-state |f - 60| (Hz) */
+    double agc_ss_ace_pu;             /* Coordinated AGC steady-state |ACE| (p.u.) */
+    double agc_ss_tie_mw;             /* Coordinated AGC steady-state |P_tie| (MW) */
+    double max_traj_err;              /* Max RK4 trajectory error vs frozen v11 oracle */
+    double runtime_ms;                /* Wall-clock multi-area AGC runtime (ms) */
+} ns_multiarea_agc_result_t;
+
 /* v5.0.0 symbols (100% preserved) */
 NS_GRID_API const char* ns_grid_version(void);
 NS_GRID_API int32_t ns_grid_abi_version(void);
@@ -276,9 +314,15 @@ NS_GRID_API int32_t ns_grid_harmonic_thd_ieee30(ns_harmonic_thd_result_t* out);
 NS_GRID_API int32_t ns_grid_blackstart_restore(int32_t ieee_buses,
                                                ns_blackstart_result_t* out);
 
-/* v10.0.0 symbols */
+/* v10.0.0 symbols (100% preserved) */
 NS_GRID_API int32_t ns_grid_lmp_opf_ieee30(ns_lmp_opf_result_t* out);
 NS_GRID_API int32_t ns_grid_short_circuit_ieee30(ns_short_circuit_result_t* out);
+
+/* v11.0.0 symbols */
+NS_GRID_API int32_t ns_grid_voltage_collapse_cpf_ieee30(
+    ns_voltage_collapse_var_result_t* out);
+NS_GRID_API int32_t ns_grid_multiarea_agc_bench(
+    ns_multiarea_agc_result_t* out);
 
 #ifdef __cplusplus
 }

@@ -9,11 +9,11 @@ export OMP_WAIT_POLICY="${OMP_WAIT_POLICY:-PASSIVE}"
 mkdir -p "$ROOT_DIR/build" "$ROOT_DIR/lib"
 
 echo "======================================================================"
-echo " NorthStar-Grid v10.0.0 — Full CI & No-Self-Grading Verification Gates"
+echo " NorthStar-Grid v11.0.0 — Full CI & No-Self-Grading Verification Gates"
 echo "======================================================================"
 
 echo ""
-echo "[Gate 1/15] Verifying Frozen External Physics Oracles (v1 + v3..v10 SHA-256)..."
+echo "[Gate 1/16] Verifying Frozen External Physics Oracles (v1 + v3..v11 SHA-256)..."
 sha256sum -c oracle/ORACLE.sha256
 sha256sum -c oracle/ORACLE_V3.sha256
 sha256sum -c oracle/ORACLE_V4.sha256
@@ -23,9 +23,10 @@ sha256sum -c oracle/ORACLE_V7.sha256
 sha256sum -c oracle/ORACLE_V8.sha256
 sha256sum -c oracle/ORACLE_V9.sha256
 sha256sum -c oracle/ORACLE_V10.sha256
+sha256sum -c oracle/ORACLE_V11.sha256
 
 echo ""
-echo "[Gate 2/15] Compiling & Running v1 Adversarial Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 2/16] Compiling & Running v1 Adversarial Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -std=c++20 -Wall -Wextra -Werror \
     oracle/test_oracle.cpp -o "$ROOT_DIR/build/test_oracle_asan"
@@ -33,7 +34,7 @@ g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 rm -f "$ROOT_DIR/build/test_oracle_asan"
 
 echo ""
-echo "[Gate 3/15] Compiling & Running v2 Adversarial Physics Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 3/16] Compiling & Running v2 Adversarial Physics Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v2_physics.cpp -o "$ROOT_DIR/build/test_v2_physics_asan"
@@ -41,7 +42,7 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v2_physics_asan"
 rm -f "$ROOT_DIR/build/test_v2_physics_asan"
 
 echo ""
-echo "[Gate 4/15] Compiling & Running v3 Adversarial SCUC & N-1-1 Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 4/16] Compiling & Running v3 Adversarial SCUC & N-1-1 Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -std=c++20 -Wall -Wextra -Werror \
     tests/test_v3_oracle.cpp -o "$ROOT_DIR/build/test_v3_oracle_asan"
@@ -49,7 +50,7 @@ g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 rm -f "$ROOT_DIR/build/test_v3_oracle_asan"
 
 echo ""
-echo "[Gate 5/15] Compiling & Running v4 Adversarial WLS, Cyber-Defense & OTS Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 5/16] Compiling & Running v4 Adversarial WLS, Cyber-Defense & OTS Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v4_oracle.cpp -o "$ROOT_DIR/build/test_v4_oracle_asan"
@@ -57,7 +58,7 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v4_oracle_asan"
 rm -f "$ROOT_DIR/build/test_v4_oracle_asan"
 
 echo ""
-echo "[Gate 6/15] Compiling & Running v5 Adversarial CPF & Stochastic AC-OPF Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 6/16] Compiling & Running v5 Adversarial CPF & Stochastic AC-OPF Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v5_oracle.cpp -o "$ROOT_DIR/build/test_v5_oracle_asan"
@@ -65,7 +66,7 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v5_oracle_asan"
 rm -f "$ROOT_DIR/build/test_v5_oracle_asan"
 
 echo ""
-echo "[Gate 7/15] Compiling & Running v6 Adversarial HVDC-AC & 3-Phase Distribution Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 7/16] Compiling & Running v6 Adversarial HVDC-AC & 3-Phase Distribution Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v6_oracle.cpp -o "$ROOT_DIR/build/test_v6_oracle_asan"
@@ -73,7 +74,7 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v6_oracle_asan"
 rm -f "$ROOT_DIR/build/test_v6_oracle_asan"
 
 echo ""
-echo "[Gate 8/15] Compiling & Running v7 Adversarial Modal/PSS & IEEE 738 DLR Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 8/16] Compiling & Running v7 Adversarial Modal/PSS & IEEE 738 DLR Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v7_oracle.cpp -o "$ROOT_DIR/build/test_v7_oracle_asan"
@@ -81,7 +82,7 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v7_oracle_asan"
 rm -f "$ROOT_DIR/build/test_v7_oracle_asan"
 
 echo ""
-echo "[Gate 9/15] Compiling & Running v8 Adversarial AI-DC Microgrid+BESS & GFM-VSM Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 9/16] Compiling & Running v8 Adversarial AI-DC Microgrid+BESS & GFM-VSM Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v8_oracle.cpp -o "$ROOT_DIR/build/test_v8_oracle_asan"
@@ -89,7 +90,7 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v8_oracle_asan"
 rm -f "$ROOT_DIR/build/test_v8_oracle_asan"
 
 echo ""
-echo "[Gate 10/15] Compiling & Running v9 Adversarial IEEE 519 Harmonics & Black-Start Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 10/16] Compiling & Running v9 Adversarial IEEE 519 Harmonics & Black-Start Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v9_oracle.cpp -o "$ROOT_DIR/build/test_v9_oracle_asan"
@@ -97,7 +98,7 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v9_oracle_asan"
 rm -f "$ROOT_DIR/build/test_v9_oracle_asan"
 
 echo ""
-echo "[Gate 11/15] Compiling & Running v10 Adversarial AC-OPF LMP & Short-Circuit Oracle Tests (ASan+UBSan, -Werror)..."
+echo "[Gate 11/16] Compiling & Running v10 Adversarial AC-OPF LMP & Short-Circuit Oracle Tests (ASan+UBSan, -Werror)..."
 g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
     -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     tests/test_v10_oracle.cpp -o "$ROOT_DIR/build/test_v10_oracle_asan"
@@ -105,7 +106,15 @@ OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v10_oracle_asan"
 rm -f "$ROOT_DIR/build/test_v10_oracle_asan"
 
 echo ""
-echo "[Gate 12/15] Building Unified C ABI v10 (lib/libnorthstar_grid.so) & Running v5..v10 Python SDK E2E Tests..."
+echo "[Gate 12/16] Compiling & Running v11 Adversarial CPF+VAR & Multi-Area AGC Oracle Tests (ASan+UBSan, -Werror)..."
+g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+    -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
+    tests/test_v11_oracle.cpp -o "$ROOT_DIR/build/test_v11_oracle_asan"
+OMP_NUM_THREADS=4 "$ROOT_DIR/build/test_v11_oracle_asan"
+rm -f "$ROOT_DIR/build/test_v11_oracle_asan"
+
+echo ""
+echo "[Gate 13/16] Building Unified C ABI v11 (lib/libnorthstar_grid.so) & Running v5..v11 Python SDK E2E Tests..."
 g++ -O3 -march=native -mavx2 -mfma -fopenmp -fPIC -shared -std=c++20 -Wall -Wextra -Werror \
     cabi/northstar_grid_cabi.cpp -o "$ROOT_DIR/lib/libnorthstar_grid.so"
 OMP_NUM_THREADS=4 python3 "$ROOT_DIR/tests/test_cabi_v5.py"
@@ -114,9 +123,10 @@ OMP_NUM_THREADS=4 python3 "$ROOT_DIR/tests/test_cabi_v7.py"
 OMP_NUM_THREADS=4 python3 "$ROOT_DIR/tests/test_cabi_v8.py"
 OMP_NUM_THREADS=4 python3 "$ROOT_DIR/tests/test_cabi_v9.py"
 OMP_NUM_THREADS=4 python3 "$ROOT_DIR/tests/test_cabi_v10.py"
+OMP_NUM_THREADS=4 python3 "$ROOT_DIR/tests/test_cabi_v11.py"
 
 echo ""
-echo "[Gate 13/15] Compiling 4T AVX2+FMA+OpenMP Release Benchmarks (v2..v10, -Werror, 0 warnings)..."
+echo "[Gate 14/16] Compiling 4T AVX2+FMA+OpenMP Release Benchmarks (v2..v11, -Werror, 0 warnings)..."
 g++ -O3 -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     scripts/bench_grid.cpp -o "$ROOT_DIR/build/bench_grid"
 g++ -O3 -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
@@ -135,9 +145,11 @@ g++ -O3 -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     scripts/bench_grid_v9.cpp -o "$ROOT_DIR/build/bench_grid_v9"
 g++ -O3 -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
     scripts/bench_grid_v10.cpp -o "$ROOT_DIR/build/bench_grid_v10"
+g++ -O3 -march=native -mavx2 -mfma -fopenmp -std=c++20 -Wall -Wextra -Werror \
+    scripts/bench_grid_v11.cpp -o "$ROOT_DIR/build/bench_grid_v11"
 
 echo ""
-echo "[Gate 14/15] Running 4-Core v2..v10 Benchmarks & Verifying Every Solution Against Frozen Oracles..."
+echo "[Gate 15/16] Running 4-Core v2..v11 Benchmarks & Verifying Every Solution Against Frozen Oracles..."
 OMP_NUM_THREADS=4 "$ROOT_DIR/build/bench_grid"
 echo ""
 OMP_NUM_THREADS=4 "$ROOT_DIR/build/bench_grid_v3"
@@ -155,9 +167,11 @@ echo ""
 OMP_NUM_THREADS=4 "$ROOT_DIR/build/bench_grid_v9"
 echo ""
 OMP_NUM_THREADS=4 "$ROOT_DIR/build/bench_grid_v10"
+echo ""
+OMP_NUM_THREADS=4 "$ROOT_DIR/build/bench_grid_v11"
 
 echo ""
-echo "[Gate 15/15] Generating & Verifying SHA-256 Signed Receipt (results/grid_receipt.json) & Dashboard..."
+echo "[Gate 16/16] Generating & Verifying SHA-256 Signed Receipt (results/grid_receipt.json) & Dashboard..."
 python3 - <<'PYEOF'
 import datetime
 import hashlib
@@ -190,6 +204,8 @@ tracked_files = [
     "oracle/ORACLE_V9.sha256",
     "oracle/grid_v10_oracle.hpp",
     "oracle/ORACLE_V10.sha256",
+    "oracle/grid_v11_oracle.hpp",
+    "oracle/ORACLE_V11.sha256",
     "data/ieee_grids.hpp",
     "data/grid_5000.hpp",
     "data/grid_10000.hpp",
@@ -216,6 +232,8 @@ tracked_files = [
     "solvers/v18_blackstart_restoration.hpp",
     "solvers/v19_ac_opf_lmp.hpp",
     "solvers/v20_short_circuit_faults.hpp",
+    "solvers/v21_voltage_collapse_cpf.hpp",
+    "solvers/v22_multiarea_agc.hpp",
     "cabi/northstar_grid_cabi.h",
     "cabi/northstar_grid_cabi.cpp",
     "python/northstar_grid/__init__.py",
@@ -228,12 +246,14 @@ tracked_files = [
     "tests/test_v8_oracle.cpp",
     "tests/test_v9_oracle.cpp",
     "tests/test_v10_oracle.cpp",
+    "tests/test_v11_oracle.cpp",
     "tests/test_cabi_v5.py",
     "tests/test_cabi_v6.py",
     "tests/test_cabi_v7.py",
     "tests/test_cabi_v8.py",
     "tests/test_cabi_v9.py",
     "tests/test_cabi_v10.py",
+    "tests/test_cabi_v11.py",
     "scripts/bench_grid.cpp",
     "scripts/bench_grid_v3.cpp",
     "scripts/bench_grid_v4.cpp",
@@ -243,6 +263,7 @@ tracked_files = [
     "scripts/bench_grid_v8.cpp",
     "scripts/bench_grid_v9.cpp",
     "scripts/bench_grid_v10.cpp",
+    "scripts/bench_grid_v11.cpp",
     "results/grid_v2_results.json",
     "results/grid_v3_results.json",
     "results/grid_v4_results.json",
@@ -252,12 +273,13 @@ tracked_files = [
     "results/grid_v8_benchmarks.json",
     "results/grid_v9_benchmarks.json",
     "results/grid_v10_benchmarks.json",
+    "results/grid_v11_benchmarks.json",
     "results/leaderboard_grid_4t.json",
 ]
 
 digests = {f: sha256_file(root / f) for f in tracked_files}
 
-# Cross-check against all NINE frozen oracle SHA-256 locks
+# Cross-check against all TEN frozen oracle SHA-256 locks
 for lock_file, header_file, tag in [
     ("oracle/ORACLE.sha256",     "oracle/ac_powerflow_oracle.hpp", "v1"),
     ("oracle/ORACLE_V3.sha256",  "oracle/grid_v3_oracle.hpp",      "v3"),
@@ -268,6 +290,7 @@ for lock_file, header_file, tag in [
     ("oracle/ORACLE_V8.sha256",  "oracle/grid_v8_oracle.hpp",      "v8"),
     ("oracle/ORACLE_V9.sha256",  "oracle/grid_v9_oracle.hpp",      "v9"),
     ("oracle/ORACLE_V10.sha256", "oracle/grid_v10_oracle.hpp",     "v10"),
+    ("oracle/ORACLE_V11.sha256", "oracle/grid_v11_oracle.hpp",     "v11"),
 ]:
     lock_hash = (root / lock_file).read_text().strip().split()[0]
     assert lock_hash == digests[header_file], f"{tag} Oracle SHA-256 mismatch!"
@@ -442,17 +465,42 @@ sc10_sw = v10["short_circuit_sweep_v20"]
 assert sc10_sw["topologies_oracle_passed"] == 64 and sc10_sw["max_ka_diff"] < 1e-12
 assert sc10_sw["speedup_x"] >= 1.5
 
+# Verify v11 results
+v11 = json.loads((root / "results/grid_v11_benchmarks.json").read_text())
+assert v11["measured_on_silicon"] is True and v11["gpu_measured"] is False
+assert v11["all_oracle_gates_passed"] is True
+vc11 = v11["voltage_collapse_cpf_v21"]
+assert len(vc11) == 2
+for c in vc11:
+    assert c["oracle_ok"] is True and c["margin_uplift_pct"] >= 15.0
+    assert c["max_kirchhoff_mismatch_pu"] < 1e-11
+    assert c["sigma_min_ratio"] < 0.35 and c["det_ratio_nose_over_base"] < 0.25
+vc11_sw = v11["cpf_sweep_v21"]
+assert vc11_sw["scenarios_oracle_passed"] == 64 and vc11_sw["max_lambda_diff"] < 1e-12
+assert vc11_sw["speedup_x"] >= 1.5
+agc11 = v11["multiarea_agc_v22"]
+assert len(agc11) == 2
+for a in agc11:
+    assert a["oracle_ok"] is True and a["nerc_bal001_nadir_ok"] is True
+    assert a["max_traj_err"] < 1e-9
+    assert a["agc_nadir_hz"] > 59.5
+    assert a["agc_ss_freq_err_hz"] < 1e-3 and a["agc_ss_ace_pu"] < 1e-3
+    assert a["droop_ss_freq_err_hz"] >= 0.05
+agc11_sw = v11["agc_sweep_v22"]
+assert agc11_sw["disturbances_oracle_passed"] == 64 and agc11_sw["max_nadir_diff_hz"] < 1e-12
+assert agc11_sw["speedup_x"] >= 1.5
+
 payload = {
-    "engine": "NorthStar-Grid v10.0.0",
-    "contract": "No Self-Grading — Frozen External FP64 Kirchhoff v1 (< 1e-8 p.u.) + SCUC/N-1-1 v3 + WLS/Cyber/OTS v4 + CPF/Stochastic-OPF v5 + HVDC-AC/3-Phase-Dist v6 + Modal-PSS/IEEE-738-DLR v7 + AI-DC-Microgrid-BESS/GFM-VSM v8 + IEEE-519-Harmonics/Black-Start v9 + AC-OPF-LMP/IEC-60909-Short-Circuit v10 Oracles + C ABI v10 + ASan/UBSan",
+    "engine": "NorthStar-Grid v11.0.0",
+    "contract": "No Self-Grading — Frozen External FP64 Kirchhoff v1 (< 1e-8 p.u.) + SCUC/N-1-1 v3 + WLS/Cyber/OTS v4 + CPF/Stochastic-OPF v5 + HVDC-AC/3-Phase-Dist v6 + Modal-PSS/IEEE-738-DLR v7 + AI-DC-Microgrid-BESS/GFM-VSM v8 + IEEE-519-Harmonics/Black-Start v9 + AC-OPF-LMP/IEC-60909-Short-Circuit v10 + CPF-VAR-Uplift/Multi-Area-AGC v11 Oracles + C ABI v11 + ASan/UBSan",
     "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "host": {
         "machine": platform.machine(),
         "system": platform.system(),
-        "omp_threads": v10["omp_threads"],
+        "omp_threads": v11["omp_threads"],
     },
     "gates": {
-        "gate1_oracle_v1_to_v10_sha256_lock": "PASS",
+        "gate1_oracle_v1_to_v11_sha256_lock": "PASS",
         "gate2_v1_oracle_asan_ubsan": "PASS",
         "gate3_v2_physics_asan_ubsan": "PASS",
         "gate4_v3_oracle_asan_ubsan": "PASS",
@@ -463,13 +511,24 @@ payload = {
         "gate9_v8_oracle_asan_ubsan": "PASS",
         "gate10_v9_oracle_asan_ubsan": "PASS",
         "gate11_v10_oracle_asan_ubsan": "PASS",
-        "gate12_cabi_v10_shared_lib_and_v5_to_v10_python_sdk_e2e": "PASS",
-        "gate13_zero_warning_avx2_build": "PASS",
-        "gate14_4t_v2_to_v10_benchmarks_and_oracles": "PASS",
-        "gate15_receipt_sha256_signature_and_dashboard": "PASS",
+        "gate12_v11_oracle_asan_ubsan": "PASS",
+        "gate13_cabi_v11_shared_lib_and_v5_to_v11_python_sdk_e2e": "PASS",
+        "gate14_zero_warning_avx2_build": "PASS",
+        "gate15_4t_v2_to_v11_benchmarks_and_oracles": "PASS",
+        "gate16_receipt_sha256_signature_and_dashboard": "PASS",
     },
     "file_sha256": digests,
     "summary": {
+        "voltage_collapse_cpf_v21": {
+            c["grid"]: f"lam {c['base_lambda_max']:.4f}->{c['comp_lambda_max']:.4f}, Margin {c['base_margin_mw']:.2f}->{c['comp_margin_mw']:.2f} MW (+{c['margin_uplift_pct']:.2f}% with {c['total_var_mvar']:.1f} MVAr), sig_min {c['sigma_min_base']:.2e}->{c['sigma_min_nose']:.2e} (ratio {c['sigma_min_ratio']:.3f}), AC_mis={c['max_kirchhoff_mismatch_pu']:.2e}"
+            for c in vc11
+        },
+        "cpf_sweep_v21": f"64 scenarios: {vc11_sw['serial_ms']:.2f}->{vc11_sw['omp_ms']:.2f} ms ({vc11_sw['speedup_x']:.2f}x), 64/64 PASS, diff={vc11_sw['max_lambda_diff']:.2e}",
+        "multiarea_agc_v22": {
+            a["system"]: f"Droop ss|df|={a['droop_ss_freq_err_hz']:.4f} Hz (tie {a['droop_ss_tie_mw']:.2f} MW) vs AGC nadir={a['agc_nadir_hz']:.4f} Hz (BAL-001 OK), ss|df|={a['agc_ss_freq_err_hz']:.2e} Hz, ss|ACE|={a['agc_ss_ace_pu']:.2e}, rk4_err={a['max_traj_err']:.2e}"
+            for a in agc11
+        },
+        "agc_sweep_v22": f"64 disturbances: {agc11_sw['serial_ms']:.2f}->{agc11_sw['omp_ms']:.2f} ms ({agc11_sw['speedup_x']:.2f}x), 64/64 PASS, diff={agc11_sw['max_nadir_diff_hz']:.2e} Hz",
         "ac_opf_lmp_v19": {
             l["grid"]: f"Cost=${l['total_cost_hr']:.2f}/hr, LMP=${l['min_lmp']:.2f}..${l['max_lmp']:.2f}/MWh (spread ${l['lmp_spread']:.2f}), bind={l['binding_thermal_lines']}, FTR=${l['merchandising_surplus_hr']:.2f}/hr, KKT={l['max_kkt_stationarity_err']:.2e}, AC_mis={l['ac_max_mismatch_pu']:.2e}"
             for l in lmp10
@@ -501,7 +560,7 @@ payload = {
             d["feeder"]: f"VUF {d['vuf_before_pct']:.2f}%->{d['vuf_after_pct']:.3f}% (-{d['vuf_reduction_pct']:.1f}%), Loss {d['loss_before_kw']:.1f}->{d['loss_after_kw']:.1f} kW (-{d['loss_reduction_pct']:.1f}%), mis={d['after_max_mismatch_pu']:.2e}"
             for d in v6["three_phase_distribution"]
         },
-        "cabi_python_sdk": "libnorthstar_grid.so ABI v10 (16 exported symbols, v5..v10 100% E2E PASS)",
+        "cabi_python_sdk": "libnorthstar_grid.so ABI v11 (18 exported symbols, v5..v11 100% E2E PASS)",
         "grids_verified": [g["grid"] for g in v2["power_flow_scaling"]] + ["Synthetic-5000", "Synthetic-10000"],
         "cpf_voltage_margins": {c["grid"]: f"lambda_max={c['lambda_max']:.4f}, +{c['margin_mw']:.1f} MW, Vmin={c['weakest_v_pu']:.4f}" for c in v5["cpf_voltage_stability"]},
         "stochastic_ac_opf_s5": f"E[Cost] ${st['det_expected_cost']:.2f}->${st['stoch_expected_cost']:.2f} (-{st['expected_cost_savings_pct']:.2f}%), CVaR95 ${st['det_cvar_95']:.2f}->${st['stoch_cvar_95']:.2f} (-{st['cvar_95_savings_pct']:.2f}%), 6/6 PASS",
@@ -545,6 +604,7 @@ print(f"       oracle_v7_sha256  = {digests['oracle/grid_v7_oracle.hpp']}")
 print(f"       oracle_v8_sha256  = {digests['oracle/grid_v8_oracle.hpp']}")
 print(f"       oracle_v9_sha256  = {digests['oracle/grid_v9_oracle.hpp']}")
 print(f"       oracle_v10_sha256 = {digests['oracle/grid_v10_oracle.hpp']}")
+print(f"       oracle_v11_sha256 = {digests['oracle/grid_v11_oracle.hpp']}")
 print(f"       receipt_sha256    = {payload_hash}")
 PYEOF
 
@@ -552,5 +612,5 @@ python3 "$ROOT_DIR/scripts/build_dashboard.py"
 
 echo ""
 echo "======================================================================"
-echo " ALL 15 NORTHSTAR-GRID v10.0.0 GATES PASSED (EXIT 0)"
+echo " ALL 16 NORTHSTAR-GRID v11.0.0 GATES PASSED (EXIT 0)"
 echo "======================================================================"
